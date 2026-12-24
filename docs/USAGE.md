@@ -10,7 +10,7 @@ LatticePost is an email client that encrypts and signs mail end to end with post
 
 **The answer: NIST’s post-quantum standards.** LatticePost uses ML-KEM (FIPS 203) to agree on keys and ML-DSA (FIPS 204) to sign, both built on lattice problems that are believed to resist quantum attacks. That lattice maths gives the project its name.
 
-**What the starting code did and what changed.** The starting code had a polished Gmail/Outlook interface and quantum key distribution (QKD) simulator modes, but its “post-quantum” mode put the decryption key inside the email and crashed before sending, and its AES mode derived the key from the two email addresses. LatticePost keeps the original interface and credits the authors, and adds real end-to-end post-quantum encryption done in the browser, so the server never sees a message. The upstream repository has no licence file, so reuse terms are not yet settled with the original team.
+**What the starting code did and what changed.** The starting code had a polished Gmail/Outlook interface and quantum key distribution (QKD) simulator modes, but its “post-quantum” mode put the decryption key inside the email and crashed before sending, and its AES mode derived the key from the two email addresses. LatticePost keeps that interface and adds real end-to-end post-quantum encryption done in the browser, so the server never sees a message. The starting code has no licence file, so keep the repository private.
 
 ## Who would use it and why
 
