@@ -1,0 +1,15 @@
+{
+  "name": "latticepost-demo",
+  "private": true,
+  "description": "In-browser demo of LatticePost (QuMail by Data_Qubits, SIH25179) post-quantum end-to-end mail",
+  "scripts": {
+    "build": "mkdir -p public && esbuild app.js --bundle --minify --format=esm --target=es2022 --outfile=public/app.js && cp index.html public/index.html"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.1",
+    "@noble/post-quantum": "0.8.1",
+    "esbuild": "0.25.12"
+  }
+}

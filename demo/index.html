@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatticePost demo: post-quantum end-to-end mail</title>
+<style>
+:root{--bg:#0b1020;--panel:#141a2e;--line:#2a3352;--text:#e6e9f2;--muted:#9aa3bd;--ok:#3ddc97;--bad:#ff6b6b;--acc:#a78bfa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:24px 24px 8px;max-width:1200px;margin:auto}h1{margin:0 0 4px;font-size:24px}header p{margin:4px 0;color:var(--muted)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;padding:16px 24px 32px;max-width:1200px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}h2{margin:0 0 8px;font-size:17px}
+button{background:var(--acc);color:#0b1020;border:0;border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:default}
+input,textarea{width:100%;background:#0b1020;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+textarea.wire{font:11px/1.3 ui-monospace,Menlo,monospace;height:230px}code{color:var(--acc);font-size:12px}
+.out{white-space:pre-wrap;border-radius:8px;padding:8px;margin-top:8px;font-size:13px}.ok{background:#0f2e24;color:var(--ok)}.bad{background:#341619;color:var(--bad)}
+.small{color:var(--muted);font-size:12px}label{display:block;margin:6px 0 2px;color:var(--muted);font-size:13px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+footer{max-width:1200px;margin:auto;padding:0 24px 32px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LatticePost: post-quantum end-to-end mail</h1>
+  <p>Everything here runs in your browser. No email is sent and nothing leaves this page.</p>
+  <p class="small">X-Wing hybrid KEM (ML-KEM-768 + X25519) for encryption, ML-DSA-65 signatures, AES-256-GCM, signed prekeys for forward secrecy, trust-on-first-use key pinning.</p>
+</header>
+<main>
+  <section id="alice"></section>
+  <section>
+    <h2>The wire (what a mail server would see)</h2>
+    <p class="small">Subject, body and attachment are encrypted. Edit it, or use the buttons, to see the checks catch tampering.</p>
+    <textarea class="wire" id="wire" spellcheck="false" placeholder="Send a message as Alice to see the encrypted mail here"></textarea>
+    <div class="row">
+      <button class="ghost" id="tamper">Flip one ciphertext byte</button>
+      <button class="ghost" id="forge">Forge as Eve, claiming to be Alice</button>
+    </div>
+    <div id="wireinfo" class="small"></div>
+  </section>
+  <section id="bob"></section>
+  <section id="eve"></section>
+</main>
+<footer>Based on QuMail by team Data_Qubits (Smart India Hackathon 2025, problem SIH25179, ISRO). Post-quantum layer: pqmail-core.</footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
