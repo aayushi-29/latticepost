@@ -11,8 +11,8 @@ and the dashboard's Gmail calls are served from the local mail hub (`mailhub.mjs
 Next.js server itself) and checks the window loads and is locked down.
 
 ```
-npm run build:core && npm --prefix SIH_BACKEND run build
-NEXT_PUBLIC_BACKEND=http://localhost:8000/api npm --prefix Qumail run build
+npm run build:core && npm --prefix server run build
+NEXT_PUBLIC_BACKEND=http://localhost:8000/api npm --prefix web run build
 cd e2e && npm install --legacy-peer-deps
 MONGO_URL=mongodb://127.0.0.1:27017 node run.mjs                  # CHROMIUM_PATH=... if Playwright's browser isn't installed
 ELECTRON_PATH=../node_modules/electron/dist/electron xvfb-run -a node electron-check.mjs

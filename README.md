@@ -5,10 +5,10 @@ It adds real end-to-end post-quantum encryption (X-Wing hybrid ML-KEM-768 + X255
 forward-secret signed prekeys) to a Gmail/Outlook client and fixes several security issues in the starting code. See **[README-ENHANCEMENTS.md](README-ENHANCEMENTS.md)** for the changes and **[docs/USAGE.md](docs/USAGE.md)** for how to use and run it.
 
 ```
-Qumail/                Next.js web client (Gmail / Outlook)
-SIH_BACKEND/           Express API: Gmail sending, QKD simulator modes, public-key directory
+web/                Next.js web client (Gmail / Outlook)
+server/           Express API: Gmail sending, QKD simulator modes, public-key directory
 packages/pqmail-core/  Post-quantum E2E crypto library (browser + Node) with tests
 electron/              Desktop wrapper
 ```
 
-Quick start: `npm run setup`, copy `SIH_BACKEND/.env.example` to `.env`, then `npm run start:dev-separate`.
+Quick start: `npm run setup`, copy `server/.env.example` to `.env`, then `npm run start:dev-separate`.

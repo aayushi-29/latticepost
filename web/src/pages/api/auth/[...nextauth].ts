@@ -111,7 +111,7 @@ export const authOptions = {
       session.accessToken = token.accessToken;
       // The long-lived Google refresh token stays inside the encrypted session cookie. It used to be
       // copied here, which handed it to every script on the page. The backend now decrypts the
-      // session token itself (SIH_BACKEND/src/middleware/nextAuthJwt.ts) to get it.
+      // session token itself (server/src/middleware/nextAuthJwt.ts) to get it.
       session.provider = token.provider;
       session.error = token.error;
       return session;

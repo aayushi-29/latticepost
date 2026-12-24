@@ -30,8 +30,8 @@ function startServers() {
   const env = { ...process.env, NODE_ENV: "production", PORT: String(APP_PORT) };
   const node = process.execPath; // Electron's own Node runtime
   const nodeEnv = { ...env, ELECTRON_RUN_AS_NODE: "1" };
-  children.push(spawn(node, [path.join(root, "SIH_BACKEND", "dist", "server.js")], { cwd: path.join(root, "SIH_BACKEND"), env: { ...nodeEnv, PORT: process.env.BACKEND_PORT || "8000" }, stdio: "inherit" }));
-  children.push(spawn(node, [path.join(root, "Qumail", "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(APP_PORT)], { cwd: path.join(root, "Qumail"), env: nodeEnv, stdio: "inherit" }));
+  children.push(spawn(node, [path.join(root, "server", "dist", "server.js")], { cwd: path.join(root, "server"), env: { ...nodeEnv, PORT: process.env.BACKEND_PORT || "8000" }, stdio: "inherit" }));
+  children.push(spawn(node, [path.join(root, "web", "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(APP_PORT)], { cwd: path.join(root, "web"), env: nodeEnv, stdio: "inherit" }));
 }
 
 function isAppUrl(u) {

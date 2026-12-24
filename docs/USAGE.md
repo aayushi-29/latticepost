@@ -84,8 +84,8 @@ When you send a protected message, your browser asks the key directory for the r
 **Where the code lives**
 
 - `packages/pqmail-core`: the crypto library (X-Wing key exchange, ML-DSA-65 signatures, AES-256-GCM, signed prekeys, safety numbers, armour).
-- `Qumail`: the Next.js web app, including the PQ keys page and the encrypt and decrypt steps.
-- `SIH_BACKEND`: the Express server with sign-in, the key directory and the Gmail or SMTP mail relay.
+- `web`: the Next.js web app, including the PQ keys page and the encrypt and decrypt steps.
+- `server`: the Express server with sign-in, the key directory and the Gmail or SMTP mail relay.
 - `electron`: the desktop app, which starts both servers and opens the web app in a locked-down window.
 - `demo`: the browser-only demo that runs on Vercel.
 
@@ -104,7 +104,7 @@ The demo at [latticepost-demo.vercel.app](https://latticepost-demo.vercel.app) r
 
 ## Running the full app locally
 
-The full app needs Node.js 22, a MongoDB server (a free MongoDB Atlas cluster works) and, for real mail, your own Google OAuth client. The repository has three parts: `Qumail/` (Next.js web client), `SIH_BACKEND/` (Express API) and `packages/pqmail-core/` (the crypto library), plus `electron/` for the desktop app.
+The full app needs Node.js 22, a MongoDB server (a free MongoDB Atlas cluster works) and, for real mail, your own Google OAuth client. The repository has three parts: `web/` (Next.js web client), `server/` (Express API) and `packages/pqmail-core/` (the crypto library), plus `electron/` for the desktop app.
 
 1. **Install everything** from the repository root:
 
@@ -112,8 +112,8 @@ The full app needs Node.js 22, a MongoDB server (a free MongoDB Atlas cluster wo
 npm run setup
 ```
 
-2. **Configure the server.** Copy `SIH_BACKEND/.env.example` to `SIH_BACKEND/.env` and fill in your own values.
-3. **Configure the web client.** Create `Qumail/.env.local` with the variables in the table below.
+2. **Configure the server.** Copy `server/.env.example` to `server/.env` and fill in your own values.
+3. **Configure the web client.** Create `web/.env.local` with the variables in the table below.
 4. **Start web and server** together; the app opens at http://localhost:3000:
 
 ```
@@ -172,7 +172,7 @@ Both people need LatticePost keys before they can exchange post-quantum mail; af
 | Suite | Checks | What it proves |
 | --- | --- | --- |
 | Crypto library (`packages/pqmail-core`) | 22 tests | Correct FIPS 203/204 and X-Wing key sizes; round trips with many recipients, Unicode and binary attachments; rejection of non-recipients, impersonation, spoofed From headers, tampering, downgrades, replays and corrupted armour; forward secrecy; passphrase sealing; key-change detection |
-| Server (`SIH_BACKEND`) | 15 tests (13 without a database) | Key directory rules, fixes to the original modes, decoding real NextAuth tokens, full publish-to-decrypt flow, and key storage plus sign-up and login on a real MongoDB-compatible database |
+| Server (`server`) | 15 tests (13 without a database) | Key directory rules, fixes to the original modes, decoding real NextAuth tokens, full publish-to-decrypt flow, and key storage plus sign-up and login on a real MongoDB-compatible database |
 | Browser (`e2e/run.mjs`) | 15 checks | Three users in Chromium against the real web app, server, database and a local SMTP server; the mail server never sees subject or text |
 | Desktop (`e2e/electron-check.mjs`) | 6 checks | The Electron app starts its own servers, loads, blocks other sites and pop-ups, and gives the page no Node.js access |
 

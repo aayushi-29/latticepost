@@ -1,5 +1,5 @@
 // End-to-end browser test of LatticePost's post-quantum mode between two users.
-// Needs: built pqmail-core, built SIH_BACKEND (dist), built Qumail (.next, built with
+// Needs: built pqmail-core, built server (dist), built web (.next, built with
 // NEXT_PUBLIC_BACKEND=http://localhost:8000/api) and a MongoDB-compatible server at MONGO_URL.
 // No real mail account or Google sign-in is used: sessions are minted locally with the test
 // NEXTAUTH_SECRET and mail goes through the local SMTP hub in mailhub.mjs.
@@ -37,11 +37,11 @@ async function waitHttp(url, ms = 60000) {
 const hub = startMailhub();
 let browser;
 try {
-  start(process.execPath, ['dist/server.js'], path.join(root, 'SIH_BACKEND'), {
+  start(process.execPath, ['dist/server.js'], path.join(root, 'server'), {
     PORT: '8000', MONGO_URL, NEXTAUTH_SECRET: SECRET, NEXTAUTH_URL: APP,
     MAIL_TRANSPORT: 'smtp', SMTP_HOST: '127.0.0.1', SMTP_PORT: '2525', CORS_ORIGINS: APP,
   });
-  start(process.execPath, [path.join(root, 'Qumail/node_modules/next/dist/bin/next'), 'start', '-p', '3000'], path.join(root, 'Qumail'), {
+  start(process.execPath, [path.join(root, 'web/node_modules/next/dist/bin/next'), 'start', '-p', '3000'], path.join(root, 'web'), {
     NEXTAUTH_SECRET: SECRET, NEXTAUTH_URL: APP, NODE_ENV: 'production',
   });
   await waitHttp('http://127.0.0.1:8000/api/health');

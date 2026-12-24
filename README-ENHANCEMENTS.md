@@ -37,13 +37,13 @@ Built only on the audited `@noble/*` libraries:
 - **Keys at rest**: sealed with scrypt (N=2^16, r=8) + AES-256-GCM.
 - **ASCII armour** with SHA-256 checksum; survives CRLF and `> ` reply quoting.
 
-### Backend (`SIH_BACKEND`)
+### Backend (`server`)
 - New **public-key directory**: `PUT /api/keys/me`, `GET /api/keys/:email`. Verifies signatures, only lets you publish your own address, and needs `replaceIdentity: true` to replace an identity key. Private keys never reach the server.
 - `createApp()` factory so the API can be tested without MongoDB.
 - Fixes: server-side PQC mode removed (returns a clear error), honest `AES-FALLBACK` / `confidential:false` labels, OTP short-key guard, decrypt endpoint restricted to the addressed recipient, cert paths from env (`.env.example`), TLS verification on, no logging of raw key material, MIME header-injection fix, armoured mail sent untruncated as `text/plain`.
 - Removed bogus npm packages (`crypto`, `fs`, `https` placeholders) and the unused `kyber-crystals`, `dilithium-crystals`, `pqcrypto`, `argon2`.
 
-### Frontend (`Qumail`)
+### Frontend (`web`)
 - **"Post-Quantum E2E"** option in the compose security panel: encrypts and signs in the browser, then sends the armour as a normal email (Gmail or Outlook).
 - Viewer detects armoured mail, verifies and decrypts in the browser, and shows sender safety number, verification state and whether a forward-secret prekey was used.
 - New **`/pq-keys`** page: create / unlock / lock keys, look up and pin contacts, mark a contact verified after comparing safety numbers.
@@ -55,7 +55,7 @@ Built only on the audited `@noble/*` libraries:
 ### Second pass: running everything for real, and what that fixed
 - **Google refresh token was exposed to the browser.** The NextAuth session callback copied it into the session that
   every page script can read. It now stays in the encrypted session cookie; the backend decrypts the NextAuth token
-  itself (`SIH_BACKEND/src/middleware/nextAuthJwt.ts`) instead of trying `jwt.verify` (which always failed on NextAuth's
+  itself (`server/src/middleware/nextAuthJwt.ts`) instead of trying `jwt.verify` (which always failed on NextAuth's
   encrypted tokens) and then asking the frontend's public session endpoint. NextAuth debug logging (which prints tokens)
   is now off unless explicitly enabled, and the backend no longer logs session data.
 - **Desktop app opened a blank window when packaged.** It loaded `frontend/build/index.html`, which never exists for this
@@ -75,9 +75,9 @@ Built only on the audited `@noble/*` libraries:
 ```
 npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build
 npm --prefix packages/pqmail-core test                                   # 22 tests
-npm --prefix SIH_BACKEND ci --ignore-scripts
-MONGO_TEST_URL=mongodb://127.0.0.1:27017 npm --prefix SIH_BACKEND test   # 15 tests (13 without a database)
-npm --prefix Qumail ci --ignore-scripts && npm --prefix Qumail run build
+npm --prefix server ci --ignore-scripts
+MONGO_TEST_URL=mongodb://127.0.0.1:27017 npm --prefix server test   # 15 tests (13 without a database)
+npm --prefix web ci --ignore-scripts && npm --prefix web run build
 # browser and desktop checks: see e2e/README.md                          # 15 + 6 checks
 ```
 
