@@ -6,7 +6,7 @@ interface LogoProps {
   alt?: string;
 }
 
-export default function Logo({ className = "", priority = false, alt = "QuMail logo" }: LogoProps) {
+export default function Logo({ className = "", priority = false, alt = "LatticePost logo" }: LogoProps) {
   return (
     <Image
       src="/logo.png"

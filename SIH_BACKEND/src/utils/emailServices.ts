@@ -89,7 +89,7 @@ const headerSafe = (v: unknown) => String(Array.isArray(v) ? v.join(', ') : v ??
 export function createEmailContent(from:string, to:string, subject:string, text:string): string {
     from = headerSafe(from); to = headerSafe(to); subject = headerSafe(subject);
     // Check if this is encrypted content (contains our markers)
-    const isPqArmor = text.includes('-----BEGIN QUMAIL PQ MESSAGE-----');
+    const isPqArmor = text.includes('-----BEGIN LATTICEPOST PQ MESSAGE-----');
     const isEncryptedContent = isPqArmor || (text.includes('--- ENCRYPTED METADATA ---') && text.includes('--- ENCRYPTED PAYLOAD ---'));
     
     // Limit text size to prevent issues. Ciphertext must never be truncated (it would be unreadable).

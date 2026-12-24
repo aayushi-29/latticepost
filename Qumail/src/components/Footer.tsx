@@ -18,10 +18,10 @@ const Footer: React.FC = () => {
               <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Shield className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-black text-blue-400">Qubits</span>
+              <span className="text-xl font-black text-blue-400">LatticePost</span>
             </div>
             <p className="text-white/60 text-sm leading-relaxed mb-6">
-              The world's first quantum-secured email client for ultimate communication security.
+              Post-quantum end-to-end encryption for the email you already use.
             </p>
             
             {/* Social Links */}

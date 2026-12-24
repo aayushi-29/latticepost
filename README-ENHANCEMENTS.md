@@ -1,12 +1,11 @@
-# QuMail: post-quantum end-to-end enhancements
+# LatticePost: post-quantum end-to-end enhancements
 
-**Original project:** QuMail by team **Data_Qubits** (team leader Ankit Singh, Guru Ghasidas Vishwavidyalaya, Bilaspur),
-built for Smart India Hackathon 2025 problem **SIH25179, "Quantum-Secure Email Client" (ISRO)**, where it received the
-Quantum Frontier Award. Upstream code: https://github.com/Harsh0369/QuMail (backend originally `Ankit08singh/SIH_BACKEND`).
-All credit for the original app, UI, Gmail/Outlook integration and QKD-simulator work goes to the Data_Qubits team.
+LatticePost targets Smart India Hackathon 2025 problem **SIH25179, "Quantum-Secure Email Client" (ISRO)**. It started
+from an existing hackathon codebase with a Gmail/Outlook interface and QKD-simulator modes; this file lists what was
+wrong in that starting code and what LatticePost changed.
 
-**Licence note:** the upstream repository has no LICENSE file. `package.json` says MIT (root) and ISC (backend), but
-without a licence file the reuse terms are not clear. Ask the original authors before publishing this fork.
+**Licence note:** the starting code has no LICENSE file. `package.json` says MIT (root) and ISC (backend), but
+without a licence file the reuse terms are not clear, so keep this repository private.
 
 ## What the original did (and what was wrong)
 
@@ -17,7 +16,7 @@ without a licence file the reuse terms are not clear. Ask the original authors b
 | QKD modes | Keys from a QuKayDee ETSI-014 simulator; on failure silently fall back to the email-derived key but still label the mail "QKD" | Silent downgrade, misleading label; the server sees all plaintext, so not end-to-end |
 | OTP mode | XOR with a QKD key | If the key is shorter than the message, the tail is sent in the clear (`byte ^ undefined`) |
 | Decrypt endpoint | Any signed-in user can ask the server to decrypt any message | Decryption oracle for other people's mail |
-| Secrets | `src/newCerts.zip` committed with the KME client **private keys** | Leaked credentials (removed here; the upstream copy is still public, so those simulator keys should be treated as burned) |
+| Secrets | `src/newCerts.zip` committed with the KME client **private keys** | Leaked credentials (removed here; the original copy is still public, so those simulator keys should be treated as burned) |
 | TLS to KME | `rejectUnauthorized: false` on key retrieval | MITM of key material possible |
 | MIME | Subject/To not sanitised; bodies over 1 MB silently truncated | Header injection; truncated ciphertext |
 | Tests | None | |

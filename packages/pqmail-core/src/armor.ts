@@ -1,12 +1,12 @@
 import { fromB64, toB64, toHex, utf8, fromUtf8, FormatError } from './encoding.js';
 import { sha256 } from './suite.js';
 
-export const ARMOR_BEGIN = '-----BEGIN QUMAIL PQ MESSAGE-----';
-export const ARMOR_END = '-----END QUMAIL PQ MESSAGE-----';
+export const ARMOR_BEGIN = '-----BEGIN LATTICEPOST PQ MESSAGE-----';
+export const ARMOR_END = '-----END LATTICEPOST PQ MESSAGE-----';
 export const MAX_ARMORED_BYTES = 40 * 1024 * 1024;
 
 /** ASCII armour that survives Gmail/Outlook line wrapping. A SHA-256 checksum catches transport corruption early. */
-export function armor(json: string, comment = 'Encrypted with QuMail post-quantum E2E. Open it in QuMail to read.'): string {
+export function armor(json: string, comment = 'Encrypted with LatticePost post-quantum E2E. Open it in LatticePost to read.'): string {
   const raw = utf8(json);
   const b64 = toB64(raw).match(/.{1,64}/g) ?? [''];
   const sum = toHex(sha256(raw)).slice(0, 16);
@@ -19,7 +19,7 @@ export function dearmor(text: string): string {
   if (typeof text !== 'string' || text.length > MAX_ARMORED_BYTES) throw new FormatError('message missing or too large');
   const s = text.replace(/\r\n?/g, '\n');
   const a = s.indexOf(ARMOR_BEGIN), b = s.indexOf(ARMOR_END);
-  if (a < 0 || b < a) throw new FormatError('no QuMail PQ armour found');
+  if (a < 0 || b < a) throw new FormatError('no LatticePost PQ armour found');
   const lines = s.slice(a + ARMOR_BEGIN.length, b).split('\n').map((l) => l.trim().replace(/^(>\s?)+/, '').trim());
   let sum = '';
   const body: string[] = [];

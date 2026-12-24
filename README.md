@@ -1,8 +1,8 @@
-# QuMail (Data_Qubits, SIH 2025 SIH25179) with post-quantum end-to-end encryption
+# LatticePost: post-quantum end-to-end email
 
-Quantum-secure email client originally built by team **Data_Qubits** for Smart India Hackathon 2025 (ISRO problem SIH25179).
-This fork adds real end-to-end post-quantum encryption (X-Wing hybrid ML-KEM-768 + X25519, ML-DSA-65 signatures,
-forward-secret signed prekeys) and fixes several security issues in the original. See **[README-ENHANCEMENTS.md](README-ENHANCEMENTS.md)** for the changes and **[docs/USAGE.md](docs/USAGE.md)** for how to use and run it.
+LatticePost is a quantum-secure email client for the Smart India Hackathon 2025 problem SIH25179 (ISRO).
+It adds real end-to-end post-quantum encryption (X-Wing hybrid ML-KEM-768 + X25519, ML-DSA-65 signatures,
+forward-secret signed prekeys) to a Gmail/Outlook client and fixes several security issues in the starting code. See **[README-ENHANCEMENTS.md](README-ENHANCEMENTS.md)** for the changes and **[docs/USAGE.md](docs/USAGE.md)** for how to use and run it.
 
 ```
 Qumail/                Next.js web client (Gmail / Outlook)

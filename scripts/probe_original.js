@@ -1,6 +1,6 @@
 // Demonstrates two flaws in the ORIGINAL code (run against a tsc build of the upstream backend):
 //   node scripts/probe_original.js <path-to-compiled-original-backend>
-// Probe the original Data_Qubits encryption code (no network, no Gmail).
+// Probe the original encryption code (no network, no Gmail).
 const path = process.argv[2];
 const m = require(path + '/controllers/messageEncryption.js');
 const crypto = require('crypto');

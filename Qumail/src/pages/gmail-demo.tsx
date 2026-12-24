@@ -290,7 +290,7 @@ export default function GmailDemo() {
       <div className="min-h-screen flex items-center justify-center bg-gray-950">
         <div className="text-center bg-gray-900/90 backdrop-blur-xl border border-gray-700/50 rounded-2xl p-8 max-w-md mx-4 shadow-xl">
           <div className="flex justify-center mb-6">
-            <Logo className="h-12 w-auto" priority alt="QuMail" />
+            <Logo className="h-12 w-auto" priority alt="LatticePost" />
           </div>
           <h1 className="text-2xl font-bold text-white mb-2">Access Required</h1>
           <p className="text-gray-400 mb-6">Connect your Gmail account to access quantum-secured email features</p>

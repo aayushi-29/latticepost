@@ -28,7 +28,7 @@ export default function SecurityPanel({ selectedType, onTypeChange }: SecurityPa
     {
       id: 'PQC' as EncryptionType,
       title: 'Post-Quantum E2E',
-      description: 'ML-KEM-768 + X25519 (X-Wing) and ML-DSA-65 signatures, encrypted in your browser. Recipients need QuMail PQ keys.',
+      description: 'ML-KEM-768 + X25519 (X-Wing) and ML-DSA-65 signatures, encrypted in your browser. Recipients need LatticePost PQ keys.',
       keyRequirement: 'Your PQ keys',
       color: 'purple',
       icon: null

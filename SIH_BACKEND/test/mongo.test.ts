@@ -12,7 +12,7 @@ const URL = process.env.MONGO_TEST_URL;
 const fakeProtect: RequestHandler = (req: any, _res, next) => { req.user = { email: String(req.headers['x-test-user'] || '') }; next(); };
 
 describe.skipIf(!URL)('with a real database', () => {
-  const dbName = 'qumail_test_' + Date.now();
+  const dbName = 'latticepost_test_' + Date.now();
   beforeAll(async () => { await mongoose.connect(`${URL}/${dbName}`); });
   afterAll(async () => { await mongoose.connection.db?.dropDatabase(); await mongoose.disconnect(); });
 

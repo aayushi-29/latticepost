@@ -1,5 +1,5 @@
 // Local stand-in for a mail provider: an SMTP server that keeps every message it receives,
-// plus a tiny HTTP API that returns them in the shape the QuMail dashboard expects from Gmail.
+// plus a tiny HTTP API that returns them in the shape the LatticePost dashboard expects from Gmail.
 import { SMTPServer } from 'smtp-server';
 import { simpleParser } from 'mailparser';
 import http from 'node:http';

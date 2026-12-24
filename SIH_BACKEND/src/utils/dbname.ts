@@ -1,4 +1,4 @@
-const dbname = 'QuMail';
+const dbname = 'LatticePost';
 
 export default dbname;
 

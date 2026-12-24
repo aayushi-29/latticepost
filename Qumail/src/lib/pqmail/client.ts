@@ -1,5 +1,5 @@
 /**
- * Browser side of QuMail's post-quantum end-to-end mode.
+ * Browser side of LatticePost's post-quantum end-to-end mode.
  * Keys are generated, stored (passphrase-sealed) and used only in the browser.
  * The backend only ever sees public key bundles and already-encrypted armoured text.
  */
@@ -17,7 +17,7 @@ const PREKEY_TTL = 7 * 24 * 3600e3;
 const ROTATE_AFTER = 3 * 24 * 3600e3;
 const GRACE = 14 * 24 * 3600e3;
 
-const k = (kind: string, email: string) => `qumail.pq.${kind}.${normEmail(email)}`;
+const k = (kind: string, email: string) => `latticepost.pq.${kind}.${normEmail(email)}`;
 const load = <T,>(key: string): T | undefined => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) as T : undefined; } catch { return undefined; } };
 const save = (key: string, v: unknown) => localStorage.setItem(key, JSON.stringify(v));
 

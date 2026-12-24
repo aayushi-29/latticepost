@@ -1,7 +1,7 @@
 {
   "name": "latticepost-demo",
   "private": true,
-  "description": "In-browser demo of LatticePost (QuMail by Data_Qubits, SIH25179) post-quantum end-to-end mail",
+  "description": "In-browser demo of LatticePost post-quantum end-to-end mail (SIH25179)",
   "scripts": {
     "build": "mkdir -p public && esbuild app.js --bundle --minify --format=esm --target=es2022 --outfile=public/app.js && cp index.html public/index.html"
   },

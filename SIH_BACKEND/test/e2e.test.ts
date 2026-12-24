@@ -29,7 +29,7 @@ describe('full flow: publish keys -> look up + pin -> encrypt in "browser" -> em
     const secretText = 'Telemetry downlink keys rotate at 22:00 UTC';
     const armored = encryptMail({ subject: 'Ops update', body: secretText, attachments: [{ name: 'plan.txt', type: 'text/plain', data: new TextEncoder().encode('step 1') }] },
       alice, [pinnedBob.bundle]);
-    const delivered = transport('alice@isro.example', 'bob@isro.example', 'QuMail encrypted message', armored);
+    const delivered = transport('alice@isro.example', 'bob@isro.example', 'LatticePost encrypted message', armored);
     expect(delivered).not.toContain(secretText);
     expect(delivered).not.toContain('Ops update');
 

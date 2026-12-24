@@ -232,7 +232,7 @@ export default function Dashboard() {
       let outerSubject = emailForm.subject;
       if (pq) {
         finalBody = await encryptForSend(userEmail, emailForm.to, emailForm.subject, finalBody);
-        outerSubject = 'QuMail encrypted message';
+        outerSubject = 'LatticePost encrypted message';
       }
 
       if (provider === 'azure-ad') {

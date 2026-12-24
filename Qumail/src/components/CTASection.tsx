@@ -33,7 +33,7 @@ const CTASection: React.FC<CTASectionProps> = ({ onStartFreeTrial }) => {
           </h2>
           
           <p className="text-lg sm:text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
-            Join thousands of organizations already using Qubits for quantum-secured email communication.
+            Keep your mail safe from harvest-now, decrypt-later attacks with LatticePost.
           </p>
         </div>
         

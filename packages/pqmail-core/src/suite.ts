@@ -16,7 +16,7 @@ import { utf8 } from './encoding.js';
  */
 export const SUITE = 'QMPQ1-XWING768-MLDSA65-AES256GCM-HKDFSHA256';
 export const VERSION = 1;
-export const SIG_CONTEXT = utf8('qumail-pq-v1');
+export const SIG_CONTEXT = utf8('latticepost-pq-v1');
 
 export const kem = ml_kem768_x25519;
 export const dsa = ml_dsa65;

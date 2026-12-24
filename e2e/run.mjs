@@ -1,4 +1,4 @@
-// End-to-end browser test of QuMail's post-quantum mode between two users.
+// End-to-end browser test of LatticePost's post-quantum mode between two users.
 // Needs: built pqmail-core, built SIH_BACKEND (dist), built Qumail (.next, built with
 // NEXT_PUBLIC_BACKEND=http://localhost:8000/api) and a MongoDB-compatible server at MONGO_URL.
 // No real mail account or Google sign-in is used: sessions are minted locally with the test
@@ -16,7 +16,7 @@ const SECRET = 'e2e-only-nextauth-secret-not-for-production';
 const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017';
 const APP = 'http://localhost:3000';
 const RUN = Date.now().toString(36);
-const ALICE = `alice.${RUN}@qumail.test`, BOB = `bob.${RUN}@qumail.test`, EVE = `eve.${RUN}@qumail.test`;
+const ALICE = `alice.${RUN}@latticepost.test`, BOB = `bob.${RUN}@latticepost.test`, EVE = `eve.${RUN}@latticepost.test`;
 const SECRET_TEXT = 'Downlink keys rotate at 22:00 UTC, payload bay code 7731';
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); if (!ok) process.exitCode = 1; };
@@ -89,7 +89,7 @@ try {
 
   // Private keys never left the browser: localStorage holds only a sealed key file
   const ls = await alice.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
-  const keyfile = JSON.parse(ls[`qumail.pq.keyfile.${ALICE}`] || '{}');
+  const keyfile = JSON.parse(ls[`latticepost.pq.keyfile.${ALICE}`] || '{}');
   check('Alice\'s secret keys are stored sealed (no raw seed in storage)',
     keyfile.kdf?.alg === 'scrypt' && !!keyfile.ct && !Object.values(ls).some((v) => String(v).includes('dsaSeed') || String(v).includes('kemSk')));
 
@@ -108,13 +108,13 @@ try {
   const sent = hub.store[0];
   check('mail reached the SMTP server', !!sent, dialogs.join(' | '));
   if (!sent) throw new Error('no mail sent');
-  check('outgoing mail is PQ-armoured', sent.text.includes('-----BEGIN QUMAIL PQ MESSAGE-----'));
+  check('outgoing mail is PQ-armoured', sent.text.includes('-----BEGIN LATTICEPOST PQ MESSAGE-----'));
   check('message text and subject are not visible to the mail server', !sent.raw.includes(SECRET_TEXT) && !sent.raw.includes('Launch ops update'));
-  check('outer subject is generic', sent.subject === 'QuMail encrypted message', sent.subject);
+  check('outer subject is generic', sent.subject === 'LatticePost encrypted message', sent.subject);
 
   // Bob opens the dashboard fresh (keys locked), opens the mail, unlocks inline, decrypts
   await bob.goto(APP + '/dashboard');
-  await bob.getByText('QuMail encrypted message').first().click();
+  await bob.getByText('LatticePost encrypted message').first().click();
   await bob.getByRole('button', { name: 'Decrypt message' }).click();
   await bob.getByLabel('Post-quantum key passphrase').fill('wrong-passphrase');
   await bob.getByRole('button', { name: 'Unlock and decrypt' }).click();
@@ -158,7 +158,7 @@ try {
   // the same mail lands in Eve's inbox (forwarded / leaked copy)
   hub.store.push({ ...sent, id: 'm-leak', to: [EVE], toText: EVE, date: Date.now() });
   await eve.goto(APP + '/dashboard');
-  await eve.getByText('QuMail encrypted message').first().click();
+  await eve.getByText('LatticePost encrypted message').first().click();
   await eve.getByRole('button', { name: 'Decrypt message' }).click();
   await eve.getByLabel('Post-quantum key passphrase').fill('eve-passphrase-333');
   await eve.getByRole('button', { name: 'Unlock and decrypt' }).click();

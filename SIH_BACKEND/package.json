@@ -9,18 +9,10 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Ankit08singh/SIH_BACKEND.git"
-  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/Ankit08singh/SIH_BACKEND/issues"
-  },
-  "homepage": "https://github.com/Ankit08singh/SIH_BACKEND#readme",
   "dependencies": {
     "@types/compression": "^1.8.1",
     "bcrypt": "^6.0.0",

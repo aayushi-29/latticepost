@@ -1,7 +1,7 @@
 {
   "name": "pqmail-core",
   "version": "1.0.0",
-  "description": "End-to-end post-quantum email crypto for QuMail: X-Wing (ML-KEM-768 + X25519) hybrid KEM, ML-DSA-65 signatures, AES-256-GCM, signed prekeys for forward secrecy, TOFU key pinning.",
+  "description": "End-to-end post-quantum email crypto for LatticePost: X-Wing (ML-KEM-768 + X25519) hybrid KEM, ML-DSA-65 signatures, AES-256-GCM, signed prekeys for forward secrecy, TOFU key pinning.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

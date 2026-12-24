@@ -49,7 +49,7 @@ export default function ConnectYahoo() {
           <ol className="text-sm text-gray-300 space-y-2 list-decimal list-inside">
             <li>Go to <a href="https://login.yahoo.com/account/security" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline inline-flex items-center">Yahoo Account Security <ExternalLink className="w-3 h-3 ml-1" /></a></li>
             <li>Scroll down and click <strong>"Generate app password"</strong></li>
-            <li>Select <strong>"Other App"</strong> and enter "Qumail"</li>
+            <li>Select <strong>"Other App"</strong> and enter "LatticePost"</li>
             <li>Click <strong>"Generate"</strong> and copy the password</li>
             <li>Paste the password below (remove spaces if any)</li>
           </ol>

@@ -1,8 +1,8 @@
 {
-  "name": "qumail-mains",
-  "productName": "QuMail",
+  "name": "latticepost",
+  "productName": "LatticePost",
   "version": "1.0.0",
-  "description": "QuMail - Quantum-aided secure email desktop client",
+  "description": "LatticePost - post-quantum end-to-end email desktop client",
   "main": "electron/main.js",
   "author": "",
   "license": "MIT",
@@ -24,8 +24,8 @@
     "test:e2e": "cd e2e && node run.mjs"
   },
   "build": {
-    "appId": "com.qumail.app",
-    "productName": "QuMail",
+    "appId": "com.latticepost.app",
+    "productName": "LatticePost",
     "files": [
       "electron/**/*",
       "Qumail/.next/**/*",

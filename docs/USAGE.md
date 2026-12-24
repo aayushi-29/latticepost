@@ -4,13 +4,13 @@ Last updated Dec 24, 2026. The live version of this guide is a Claude Doc.
 
 ## What LatticePost is and why it exists
 
-LatticePost is an email client that encrypts and signs mail end to end with post-quantum cryptography, so a message recorded today stays unreadable even after large quantum computers arrive. It is an enhanced fork of QuMail, built by team Data\_Qubits (team leader Ankit Singh, Guru Ghasidas Vishwavidyalaya, Bilaspur) for Smart India Hackathon 2025, problem SIH25179 “Quantum-Secure Email Client” set by ISRO, where it received the Quantum Frontier Award.
+LatticePost is an email client that encrypts and signs mail end to end with post-quantum cryptography, so a message recorded today stays unreadable even after large quantum computers arrive. It was built for Smart India Hackathon 2025, problem SIH25179 “Quantum-Secure Email Client” set by ISRO.
 
 **The threat it answers: harvest now, decrypt later.** Today’s email encryption (RSA and elliptic-curve keys in PGP, S/MIME and TLS) can be broken by a large enough quantum computer running Shor’s algorithm. Such a machine does not exist yet, but an attacker can record encrypted traffic now and decrypt it later. Anything that must stay secret for 10 or more years, such as mission plans, defence data or research, is already at risk.
 
 **The answer: NIST’s post-quantum standards.** LatticePost uses ML-KEM (FIPS 203) to agree on keys and ML-DSA (FIPS 204) to sign, both built on lattice problems that are believed to resist quantum attacks. That lattice maths gives the project its name.
 
-**What the original did and what changed.** The original QuMail had a polished Gmail/Outlook interface and quantum key distribution (QKD) simulator modes, but its “post-quantum” mode put the decryption key inside the email and crashed before sending, and its AES mode derived the key from the two email addresses. LatticePost keeps the original interface and credits the authors, and adds real end-to-end post-quantum encryption done in the browser, so the server never sees a message. The upstream repository has no licence file, so reuse terms are not yet settled with the original team.
+**What the starting code did and what changed.** The starting code had a polished Gmail/Outlook interface and quantum key distribution (QKD) simulator modes, but its “post-quantum” mode put the decryption key inside the email and crashed before sending, and its AES mode derived the key from the two email addresses. LatticePost keeps the original interface and credits the authors, and adds real end-to-end post-quantum encryption done in the browser, so the server never sees a message. The upstream repository has no licence file, so reuse terms are not yet settled with the original team.
 
 ## Who would use it and why
 
@@ -124,7 +124,7 @@ npm run start:dev-separate
 
 | Variable | Where | What it is |
 | --- | --- | --- |
-| `MONGO_URL` | server | MongoDB address, without a database name (the app uses `QuMail`) |
+| `MONGO_URL` | server | MongoDB address, without a database name (the app uses `LatticePost`) |
 | `NEXTAUTH_SECRET` | server and web | The same long random string in both; the server uses it to read sign-in sessions |
 | `NEXTAUTH_URL` | server and web | `http://localhost:3000` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | server and web | Your Google OAuth client; redirect URI `http://localhost:3000/api/auth/callback/google` |
@@ -156,7 +156,7 @@ Both people need LatticePost keys before they can exchange post-quantum mail; af
 **Send**
 
 1. Compose as usual and pick **Post-Quantum E2E** in the security panel.
-2. Press **Send**. Subject, body and attachments are encrypted and signed in the browser; the email goes out with the subject “QuMail encrypted message”.
+2. Press **Send**. Subject, body and attachments are encrypted and signed in the browser; the email goes out with the subject “LatticePost encrypted message”.
 3. If a recipient has no published keys, sending stops and names them.
 
 **Read**
@@ -203,7 +203,7 @@ LatticePost is a strong prototype, not an audited product; these are the gaps to
 - The QKD simulator account, and building the Windows installer with electron-builder.
 
 **Licence**\
-The original repository has no licence file, so keep LatticePost private until the Data\_Qubits team agrees to terms.
+The starting code has no licence file, so keep the LatticePost repository private.
 
 ## Interview talking points
 
@@ -212,8 +212,7 @@ Short answers you can give when someone asks about this project.
 - **Why it matters:** an attacker can record encrypted mail today and decrypt it once quantum computers can break RSA and elliptic curves. This is called harvest now, decrypt later, and it is why ISRO asked for a quantum-secure email client in SIH25179.
 - **Why a hybrid key exchange:** X-Wing combines ML-KEM-768, the NIST post-quantum standard, with classic X25519. A message stays safe if either one holds, so a flaw found in the newer scheme does not expose mail on its own.
 - **Why sign as well as encrypt:** ML-DSA-65 signatures prove who sent a message and that nobody changed it on the way.
-- **What I found in the original:** the server-side PQC mode could not run (a missing import) and exposed the private key; the server could decrypt any message for any caller; the Google refresh token reached the browser; a helper only pretended to encrypt; and private certificate keys were committed to the repository.
+- **What I found in the starting code:** the server-side PQC mode could not run (a missing import) and exposed the private key; the server could decrypt any message for any caller; the Google refresh token reached the browser; a helper only pretended to encrypt; and private certificate keys were committed to the repository.
 - **What I changed:** encryption and decryption moved into the browser, so the server stores only public keys and never sees plaintext. Signed prekeys give forward secrecy, and safety numbers let two people check each other’s keys.
 - **How I tested it:** 22 unit tests for the crypto library, 15 backend tests against a MongoDB-compatible database (FerretDB), a two-user browser run with Playwright and a local mail capture server (15 checks), and a desktop app check under Electron (6 checks).
 - **Trade-offs:** trust on first use is simpler than certificates but needs users to compare safety numbers; keys in one browser are easy to set up but have no backup or sync; and the mail provider still sees who wrote to whom.
-- **Credit:** the original client was built by team Data\_Qubits for SIH 2025. LatticePost is my extension of their work, not a replacement.

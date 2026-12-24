@@ -1,5 +1,5 @@
 {
-  "name": "qumail-e2e",
+  "name": "latticepost-e2e",
   "private": true,
   "type": "module",
   "description": "Two-user browser test: real Next.js app + backend + MongoDB-compatible DB + local SMTP capture",

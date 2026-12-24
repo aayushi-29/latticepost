@@ -15,7 +15,7 @@ export interface KdfParams { N: number; r: number; p: number }
 /** ~64 MiB of memory; slow enough to resist offline guessing, fast enough for a browser unlock. */
 export const DEFAULT_KDF: KdfParams = { N: 2 ** 16, r: 8, p: 1 };
 
-const AAD = utf8('qumail-keyfile-v1');
+const AAD = utf8('latticepost-keyfile-v1');
 
 /** Encrypt the secret identity at rest with a passphrase (scrypt -> AES-256-GCM). */
 export function sealSecret(secret: SecretIdentity, passphrase: string, params: KdfParams = DEFAULT_KDF): SealedKeyFile {

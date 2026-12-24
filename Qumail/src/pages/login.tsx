@@ -55,14 +55,14 @@ export default function Login() {
           <Link href="/" className="flex items-center space-x-3 group">
             <Image
               src="/logo.png"
-              alt="QuMail"
+              alt="LatticePost"
               width={140}
               height={40}
               className="h-12 w-auto"
               priority
             />
             <span className="text-3xl font-bold text-white group-hover:text-blue-200 transition-colors duration-300">
-              QuMail
+              LatticePost
             </span>
           </Link>
         </div>
@@ -205,7 +205,7 @@ export default function Login() {
             </a>
           </p>
           <p className="text-xs text-gray-500 mt-2">
-            Secured by QuMail Quantum Infrastructure
+            Secured by LatticePost post-quantum encryption
           </p>
         </div>
       </div>

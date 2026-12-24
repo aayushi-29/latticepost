@@ -38,7 +38,7 @@ describe('fixes to the original server-side modes', () => {
 import { createEmailContent } from '../src/utils/emailServices';
 describe('outgoing MIME', () => {
   it('sends PQ armour as untruncated text/plain and blocks header injection', () => {
-    const armored = '-----BEGIN QUMAIL PQ MESSAGE-----\n' + 'A'.repeat(1_500_000) + '\n-----END QUMAIL PQ MESSAGE-----';
+    const armored = '-----BEGIN LATTICEPOST PQ MESSAGE-----\n' + 'A'.repeat(1_500_000) + '\n-----END LATTICEPOST PQ MESSAGE-----';
     const m = createEmailContent('a@x.com', 'b@x.com', 'Hi\r\nBcc: spy@evil.com', armored);
     expect(m).toContain('Content-Type: text/plain');
     expect(m).not.toContain('TRUNCATED');

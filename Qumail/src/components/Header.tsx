@@ -29,7 +29,7 @@ const Header: React.FC<HeaderProps> = ({ onGetStarted }) => {
           {/* Enhanced Logo */}
           <div className="flex items-center space-x-2 sm:space-x-3">
             <Logo className="h-8 sm:h-10 w-auto" priority />
-            <span className="text-lg sm:text-xl font-semibold text-white">QuMail</span>
+            <span className="text-lg sm:text-xl font-semibold text-white">LatticePost</span>
           </div>
 
           {/* Enhanced Navigation */}

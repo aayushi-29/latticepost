@@ -33,10 +33,10 @@ export interface SecretIdentity {
 }
 
 const identityStatement = (b: Pick<PublicBundle, 'email' | 'sigPk' | 'kemPk' | 'created' | 'suite'>) =>
-  utf8(canonicalJson({ t: 'qumail-identity', suite: b.suite, email: b.email, sigPk: b.sigPk, kemPk: b.kemPk, created: b.created }));
+  utf8(canonicalJson({ t: 'latticepost-identity', suite: b.suite, email: b.email, sigPk: b.sigPk, kemPk: b.kemPk, created: b.created }));
 
 const prekeyStatement = (email: string, identityFp: string, p: Omit<SignedPrekey, 'sig'>) =>
-  utf8(canonicalJson({ t: 'qumail-prekey', email, identityFp, id: p.id, kemPk: p.kemPk, created: p.created, expires: p.expires }));
+  utf8(canonicalJson({ t: 'latticepost-prekey', email, identityFp, id: p.id, kemPk: p.kemPk, created: p.created, expires: p.expires }));
 
 /** SHA-256 over the signed identity statement, hex. This is what users compare out-of-band. */
 export function fingerprint(b: Pick<PublicBundle, 'email' | 'sigPk' | 'kemPk' | 'created' | 'suite'>): string {

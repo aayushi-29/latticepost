@@ -22,12 +22,12 @@ export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 const CLOCK_SKEW_MS = 10 * 60e3;
 
 const wrapInfo = (msgId: string, r: Pick<RecipientEntry, 'email' | 'fp' | 'key'>, kemCt: Uint8Array) =>
-  concat(utf8(canonicalJson({ t: 'qumail-kek', suite: SUITE, msgId, email: r.email, fp: r.fp, key: r.key })), kemCt);
+  concat(utf8(canonicalJson({ t: 'latticepost-kek', suite: SUITE, msgId, email: r.email, fp: r.fp, key: r.key })), kemCt);
 const wrapAad = (msgId: string, r: Pick<RecipientEntry, 'email' | 'fp' | 'key'>) =>
-  utf8(canonicalJson({ t: 'qumail-wrap', msgId, email: r.email, fp: r.fp, key: r.key }));
+  utf8(canonicalJson({ t: 'latticepost-wrap', msgId, email: r.email, fp: r.fp, key: r.key }));
 const headerHash = (h: Header) => sha256(utf8(canonicalJson(h)));
 const sigInput = (h: Header, ct: Uint8Array) =>
-  concat(utf8('qumail-msg-sig-v1|' + SUITE + '|'), headerHash(h), sha256(ct));
+  concat(utf8('latticepost-msg-sig-v1|' + SUITE + '|'), headerHash(h), sha256(ct));
 
 /**
  * Encrypt and sign one email for several recipients (plus a copy for the sender's own Sent folder).
@@ -73,7 +73,7 @@ export function encryptMail(
     attachments: att.map((a) => ({ name: String(a.name), type: String(a.type || 'application/octet-stream'), data: toB64(a.data) })),
   });
   // body key is separated from the per-recipient wrapping key by HKDF
-  const bodyKey = kdf(cek, utf8(msgId), 'qumail-body-key');
+  const bodyKey = kdf(cek, utf8(msgId), 'latticepost-body-key');
   // The body IV is recorded in the header, so the header hash (used as AAD and signed) covers it.
   const ct = gcm(bodyKey, bodyIvBytes, headerHash(hdr)).encrypt(utf8(inner));
   bodyKey.fill(0); cek.fill(0);
@@ -158,7 +158,7 @@ export async function decryptMail(armored: string, me: { bundle: PublicBundle; s
     const ss = kem.decapsulate(kemCt, sk);
     const kek = kdf(ss, utf8(h.msgId), wrapInfo(h.msgId, entry, kemCt));
     const cek = aeadOpen(kek, fromB64(entry.iv), fromB64(entry.wrapped), wrapAad(h.msgId, entry));
-    const bodyKey = kdf(cek, utf8(h.msgId), 'qumail-body-key');
+    const bodyKey = kdf(cek, utf8(h.msgId), 'latticepost-body-key');
     inner = JSON.parse(fromUtf8(aeadOpen(bodyKey, fromB64(h.bodyIv), ct, headerHash(h))));
     ss.fill(0); kek.fill(0); cek.fill(0); bodyKey.fill(0);
   } catch {

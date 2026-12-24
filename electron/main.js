@@ -1,4 +1,4 @@
-// QuMail desktop shell.
+// LatticePost desktop shell.
 // Development: loads the Next.js dev server (npm run start).
 // Production: starts the bundled Next.js server and backend as child processes, then loads them.
 // The original loaded frontend/build/index.html, which does not exist for this Next.js app
@@ -9,8 +9,8 @@ const { spawn } = require("child_process");
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 
 const isDev = process.env.NODE_ENV === "development";
-const APP_PORT = Number(process.env.QUMAIL_PORT || 3000); // must match the OAuth redirect URI
-const APP_URL = process.env.QUMAIL_URL || `http://localhost:${APP_PORT}`;
+const APP_PORT = Number(process.env.LATTICEPOST_PORT || 3000); // must match the OAuth redirect URI
+const APP_URL = process.env.LATTICEPOST_URL || `http://localhost:${APP_PORT}`;
 const root = path.join(__dirname, "..");
 const children = [];
 
@@ -26,7 +26,7 @@ function waitFor(url, timeoutMs = 60000) {
 }
 
 function startServers() {
-  if (isDev || process.env.QUMAIL_URL) return;
+  if (isDev || process.env.LATTICEPOST_URL) return;
   const env = { ...process.env, NODE_ENV: "production", PORT: String(APP_PORT) };
   const node = process.execPath; // Electron's own Node runtime
   const nodeEnv = { ...env, ELECTRON_RUN_AS_NODE: "1" };
@@ -79,7 +79,7 @@ ipcMain.handle("dialog:openFile", async () => {
 });
 
 app.whenReady().then(() => { startServers(); return createWindow(); }).catch((e) => {
-  dialog.showErrorBox("QuMail could not start", String(e && e.message || e));
+  dialog.showErrorBox("LatticePost could not start", String(e && e.message || e));
   app.quit();
 });
 app.on("window-all-closed", () => app.quit());

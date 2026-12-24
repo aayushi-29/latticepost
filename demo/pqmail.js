@@ -62,7 +62,7 @@ var FormatError = class extends Error {
 // ../enhanced/packages/pqmail-core/src/suite.ts
 var SUITE = "QMPQ1-XWING768-MLDSA65-AES256GCM-HKDFSHA256";
 var VERSION = 1;
-var SIG_CONTEXT = utf8("qumail-pq-v1");
+var SIG_CONTEXT = utf8("latticepost-pq-v1");
 var kem = ml_kem768_x25519;
 var dsa = ml_dsa65;
 var kdf = (ikm, salt, info, len = 32) => hkdf(sha256, ikm, salt, typeof info === "string" ? utf8(info) : info, len);
@@ -142,8 +142,8 @@ var BadPassphraseError = class extends Error {
 };
 
 // ../enhanced/packages/pqmail-core/src/identity.ts
-var identityStatement = (b) => utf8(canonicalJson({ t: "qumail-identity", suite: b.suite, email: b.email, sigPk: b.sigPk, kemPk: b.kemPk, created: b.created }));
-var prekeyStatement = (email, identityFp, p) => utf8(canonicalJson({ t: "qumail-prekey", email, identityFp, id: p.id, kemPk: p.kemPk, created: p.created, expires: p.expires }));
+var identityStatement = (b) => utf8(canonicalJson({ t: "latticepost-identity", suite: b.suite, email: b.email, sigPk: b.sigPk, kemPk: b.kemPk, created: b.created }));
+var prekeyStatement = (email, identityFp, p) => utf8(canonicalJson({ t: "latticepost-prekey", email, identityFp, id: p.id, kemPk: p.kemPk, created: p.created, expires: p.expires }));
 function fingerprint(b) {
   return toHex(sha256(identityStatement(b)));
 }
@@ -215,7 +215,7 @@ var _internal = { identityStatement, prekeyStatement };
 // ../enhanced/packages/pqmail-core/src/keystore.ts
 import { scrypt } from "@noble/hashes/scrypt.js";
 var DEFAULT_KDF = { N: 2 ** 16, r: 8, p: 1 };
-var AAD = utf8("qumail-keyfile-v1");
+var AAD = utf8("latticepost-keyfile-v1");
 function sealSecret(secret, passphrase, params = DEFAULT_KDF) {
   if (!passphrase || passphrase.length < 8) throw new FormatError("passphrase must be at least 8 characters");
   const salt = randomBytes(16);
@@ -274,10 +274,10 @@ var TofuDirectory = class {
 };
 
 // ../enhanced/packages/pqmail-core/src/armor.ts
-var ARMOR_BEGIN = "-----BEGIN QUMAIL PQ MESSAGE-----";
-var ARMOR_END = "-----END QUMAIL PQ MESSAGE-----";
+var ARMOR_BEGIN = "-----BEGIN LATTICEPOST PQ MESSAGE-----";
+var ARMOR_END = "-----END LATTICEPOST PQ MESSAGE-----";
 var MAX_ARMORED_BYTES = 40 * 1024 * 1024;
-function armor(json, comment = "Encrypted with QuMail post-quantum E2E. Open it in QuMail to read.") {
+function armor(json, comment = "Encrypted with LatticePost post-quantum E2E. Open it in LatticePost to read.") {
   const raw = utf8(json);
   const b64 = toB64(raw).match(/.{1,64}/g) ?? [""];
   const sum = toHex(sha256(raw)).slice(0, 16);
@@ -288,7 +288,7 @@ function dearmor(text) {
   if (typeof text !== "string" || text.length > MAX_ARMORED_BYTES) throw new FormatError("message missing or too large");
   const s = text.replace(/\r\n?/g, "\n");
   const a = s.indexOf(ARMOR_BEGIN), b = s.indexOf(ARMOR_END);
-  if (a < 0 || b < a) throw new FormatError("no QuMail PQ armour found");
+  if (a < 0 || b < a) throw new FormatError("no LatticePost PQ armour found");
   const lines = s.slice(a + ARMOR_BEGIN.length, b).split("\n").map((l) => l.trim().replace(/^(>\s?)+/, "").trim());
   let sum = "";
   const body = [];
@@ -310,10 +310,10 @@ function dearmor(text) {
 import { gcm as gcm2 } from "@noble/ciphers/aes.js";
 var MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 var CLOCK_SKEW_MS = 10 * 6e4;
-var wrapInfo = (msgId, r, kemCt) => concat(utf8(canonicalJson({ t: "qumail-kek", suite: SUITE, msgId, email: r.email, fp: r.fp, key: r.key })), kemCt);
-var wrapAad = (msgId, r) => utf8(canonicalJson({ t: "qumail-wrap", msgId, email: r.email, fp: r.fp, key: r.key }));
+var wrapInfo = (msgId, r, kemCt) => concat(utf8(canonicalJson({ t: "latticepost-kek", suite: SUITE, msgId, email: r.email, fp: r.fp, key: r.key })), kemCt);
+var wrapAad = (msgId, r) => utf8(canonicalJson({ t: "latticepost-wrap", msgId, email: r.email, fp: r.fp, key: r.key }));
 var headerHash = (h) => sha256(utf8(canonicalJson(h)));
-var sigInput = (h, ct) => concat(utf8("qumail-msg-sig-v1|" + SUITE + "|"), headerHash(h), sha256(ct));
+var sigInput = (h, ct) => concat(utf8("latticepost-msg-sig-v1|" + SUITE + "|"), headerHash(h), sha256(ct));
 function encryptMail(mail, sender, recipients, opts = {}) {
   const now = opts.now ?? Date.now();
   if (!recipients.length) throw new FormatError("at least one recipient is required");
@@ -349,7 +349,7 @@ function encryptMail(mail, sender, recipients, opts = {}) {
     body: String(mail.body ?? ""),
     attachments: att.map((a) => ({ name: String(a.name), type: String(a.type || "application/octet-stream"), data: toB64(a.data) }))
   });
-  const bodyKey = kdf(cek, utf8(msgId), "qumail-body-key");
+  const bodyKey = kdf(cek, utf8(msgId), "latticepost-body-key");
   const ct = gcm2(bodyKey, bodyIvBytes, headerHash(hdr)).encrypt(utf8(inner));
   bodyKey.fill(0);
   cek.fill(0);
@@ -407,7 +407,7 @@ async function decryptMail(armored, me, opts) {
     const ss = kem.decapsulate(kemCt, sk);
     const kek = kdf(ss, utf8(h.msgId), wrapInfo(h.msgId, entry, kemCt));
     const cek = aeadOpen(kek, fromB64(entry.iv), fromB64(entry.wrapped), wrapAad(h.msgId, entry));
-    const bodyKey = kdf(cek, utf8(h.msgId), "qumail-body-key");
+    const bodyKey = kdf(cek, utf8(h.msgId), "latticepost-body-key");
     inner = JSON.parse(fromUtf8(aeadOpen(bodyKey, fromB64(h.bodyIv), ct, headerHash(h))));
     ss.fill(0);
     kek.fill(0);

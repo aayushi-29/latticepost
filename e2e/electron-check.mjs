@@ -21,7 +21,7 @@ try {
   const win = await app.firstWindow({ timeout: 90000 });
   await win.waitForURL(/localhost:3000/, { timeout: 90000 });
   await win.waitForLoadState('domcontentloaded');
-  check('desktop app starts its own servers and loads QuMail', (await win.title()).length >= 0, win.url());
+  check('desktop app starts its own servers and loads LatticePost', (await win.title()).length >= 0, win.url());
   const health = await fetch('http://127.0.0.1:8000/api/health').then((r) => r.json()).catch(() => null);
   check('desktop app started the backend', health?.ok === true);
   await win.screenshot({ path: path.join(here, 'electron-window.png') });
