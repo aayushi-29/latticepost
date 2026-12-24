@@ -23,6 +23,8 @@ import {
   Volume2
 } from 'lucide-react';
 import API from '@/utils/axios';
+import { decryptReceived, looksArmored, safetyNumber, pinFor } from '@/lib/pqmail/client';
+import { useSession } from 'next-auth/react';
 import { decompressAudioForReceiver, createAudioBlob, createAudioUrl } from '@/utils/audioCompression';
 import { decompressFileForReceiver, createFileFromBlob, CompressedFile } from '@/utils/fileCompression';
 
@@ -85,6 +87,8 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [filesLoading, setFilesLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { data: session } = useSession();
+  const [pqInfo, setPqInfo] = useState<{ sender: string; safety: string; verified: boolean; forwardSecret: boolean } | null>(null);
   
   const decryptLoading = externalDecryptLoading !== undefined ? externalDecryptLoading : localDecryptLoading;
   const decryptedContent = externalDecryptedContent !== undefined ? externalDecryptedContent : localDecryptedContent;
@@ -115,6 +119,25 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
     // Use external decrypt function if provided
     if (onDecryptEmail) {
       onDecryptEmail(email);
+      return;
+    }
+
+    // Post-quantum end-to-end messages are verified and decrypted here in the browser.
+    if (looksArmored(email.bodyContent)) {
+      try {
+        setLocalDecryptLoading(true);
+        const me = session?.user?.email || '';
+        const d = await decryptReceived(me, email.bodyContent || '', email.sender);
+        const text = `Subject: ${d.subject}\n\n${d.body}`;
+        setLocalDecryptedContent(text);
+        setEmailBodyContent(text);
+        setPqInfo({ sender: d.from, safety: safetyNumber(d.senderFingerprint), verified: !!pinFor(me, d.from)?.verified, forwardSecret: d.forwardSecret });
+      } catch (error: any) {
+        console.error('PQ decryption failed:', error?.name);
+        alert('Could not open this post-quantum message: ' + (error?.message || 'unknown error'));
+      } finally {
+        setLocalDecryptLoading(false);
+      }
       return;
     }
 
@@ -520,6 +543,13 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                       <Unlock className="w-5 h-5 text-green-600" />
                       <span className="text-green-600 dark:text-green-400 font-semibold">Decrypted Message</span>
                     </div>
+                    {pqInfo && (
+                      <div className="mb-4 text-xs rounded-md border border-green-700/40 bg-green-900/20 p-2 not-italic">
+                        Signature verified (ML-DSA-65) from {pqInfo.sender} · safety number {pqInfo.safety}
+                        {pqInfo.verified ? ' · contact verified' : ' · not yet verified in person'}
+                        {pqInfo.forwardSecret ? ' · forward-secret prekey' : ' · long-term key'}
+                      </div>
+                    )}
                     {getCleanDecryptedContent(decryptedContent)}
                   </div>
                 ) : (

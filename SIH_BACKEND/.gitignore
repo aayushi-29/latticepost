@@ -140,3 +140,9 @@ vite.config.ts.timestamp-*
 certs
 newCerts
 test
+# QKD KME client certificates and private keys (never commit)
+src/newCerts/
+src/certs/
+*.key
+*.pem
+newCerts*.zip

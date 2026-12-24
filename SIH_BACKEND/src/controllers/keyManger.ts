@@ -1,5 +1,14 @@
 import https from 'https';
 import fs from 'fs';
+import path from 'path';
+
+// Certificates and private keys for the QKD KME (ETSI GS QKD 014 simulator) are read from
+// QKD_CERT_DIR and must never be committed. The original repo shipped them in newCerts.zip.
+const CERT_DIR = process.env.QKD_CERT_DIR || 'src/newCerts';
+const KME_ENC_HOST = process.env.QKD_KME_ENC_HOST || 'kme-1.acct-2983.etsi-qkd-api.qukaydee.com';
+const KME_DEC_HOST = process.env.QKD_KME_DEC_HOST || 'kme-2.acct-2983.etsi-qkd-api.qukaydee.com';
+const certFile = (name: string) => fs.readFileSync(path.join(CERT_DIR, name));
+const CA_FILE = process.env.QKD_CA_FILE || 'account-2983-server-ca-qukaydee-com.crt';
 
 // Function to fetch keys and return them as a Promise
 export function fetchKeys(number: number = 1, size: number = 128): Promise<any> {
@@ -27,7 +36,6 @@ export function fetchKeys(number: number = 1, size: number = 128): Promise<any> 
 
             res.on("end", () => {
                 try {
-                    console.log("🔍 RAW RESPONSE:", data.slice(0, 500));
                     const parsedData = JSON.parse(data);
                     // console.log("✅ Successfully fetched keys:", parsedData);
                     resolve(parsedData);
@@ -94,13 +102,13 @@ export function retrieveKeys(keyId:string): Promise<any> {
 export function newKeys(number: number = 2, size: number = 1024) : Promise<any> {
     return new Promise((resolve,reject)=>{
         const options = {
-            hostname: "kme-1.acct-2983.etsi-qkd-api.qukaydee.com",
+            hostname: KME_ENC_HOST,
             port: 443,
             path: `/api/v1/keys/sae-2/enc_keys?number=${number}&size=${size}`,
             method: "GET",
-            cert: fs.readFileSync("src/newCerts/sae-1.crt"),
-            key: fs.readFileSync("src/newCerts/sae-1.key"),
-            ca: fs.readFileSync("src/newCerts/account-2983-server-ca-qukaydee-com.crt"), // optional for dev
+            cert: certFile("sae-1.crt"),
+            key: certFile("sae-1.key"),
+            ca: certFile(CA_FILE),
             // rejectUnauthorized: false, // allow self-signed certs
             headers: {
                 "Accept": "application/json",
@@ -111,9 +119,8 @@ export function newKeys(number: number = 2, size: number = 1024) : Promise<any> 
             let data = "";
             res.on("data", (chunk) => data += chunk);
             res.on("end", () => {
-              console.log("STATUS:", res.statusCode);
-              console.log("HEADERS:", res.headers);
-              console.log("RAW RESPONSE:", data);
+              // Do not log the response: it contains raw key material.
+              if (res.statusCode && res.statusCode >= 400) return reject(new Error(`KME returned HTTP ${res.statusCode}`));
 
               try {
                 const parsed = JSON.parse(data);
@@ -132,14 +139,13 @@ export function newKeys(number: number = 2, size: number = 1024) : Promise<any> 
 export function newretrieveKeys(keyId:string) : Promise<any> {
     return new Promise((resolve,reject)=>{
         const options = {
-            hostname: "kme-2.acct-2983.etsi-qkd-api.qukaydee.com",
+            hostname: KME_DEC_HOST,
             port: 443,
-            path: `/api/v1/keys/sae-1/dec_keys?key_ID=${keyId}`,
+            path: `/api/v1/keys/sae-1/dec_keys?key_ID=${encodeURIComponent(keyId)}`,
             method: "GET",
-            cert: fs.readFileSync("src/newCerts/sae-2.crt"),
-            key: fs.readFileSync("src/newCerts/sae-2.key"),
-            ca: fs.readFileSync("src/newCerts/account-2983-server-ca-qukaydee-com.crt"), // optional for dev
-            rejectUnauthorized: false, // allow self-signed certs
+            cert: certFile("sae-2.crt"),
+            key: certFile("sae-2.key"),
+            ca: certFile(CA_FILE), // TLS to the KME is verified against its CA (was disabled)
             headers: {
                 "Accept": "application/json",
             },
@@ -149,7 +155,10 @@ export function newretrieveKeys(keyId:string) : Promise<any> {
             let data = "";
 
             res.on("data", (chunk) => data += chunk);
-            res.on("end", () => resolve(JSON.parse(data)));
+            res.on("end", () => {
+                if (res.statusCode && res.statusCode >= 400) return reject(new Error(`KME returned HTTP ${res.statusCode}`));
+                try { resolve(JSON.parse(data)); } catch { reject(new Error("Invalid JSON response from KME")); }
+            });
         });
 
         req.on("error", reject);

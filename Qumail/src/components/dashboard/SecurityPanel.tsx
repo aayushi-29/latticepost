@@ -27,16 +27,16 @@ export default function SecurityPanel({ selectedType, onTypeChange }: SecurityPa
     },
     {
       id: 'PQC' as EncryptionType,
-      title: 'Post-Quantum',
-      description: 'Quantum-resistant algorithms for future-proof security',
-      keyRequirement: '64 Bytes',
+      title: 'Post-Quantum E2E',
+      description: 'ML-KEM-768 + X25519 (X-Wing) and ML-DSA-65 signatures, encrypted in your browser. Recipients need QuMail PQ keys.',
+      keyRequirement: 'Your PQ keys',
       color: 'purple',
       icon: null
     },
     {
       id: 'AES' as EncryptionType,
-      title: 'AES Standard',
-      description: 'Standard AES encryption for secure communication',
+      title: 'AES (demo)',
+      description: 'Key is derived from the two email addresses, so anyone who knows them can decrypt. Demo only.',
       keyRequirement: '32 Bytes',
       color: 'orange',
       icon: <Lock className="w-4 h-4 text-white" />
@@ -157,8 +157,9 @@ export default function SecurityPanel({ selectedType, onTypeChange }: SecurityPa
             <span>Security Tips</span>
           </h4>
           <ul className="text-xs text-gray-400 space-y-1 leading-relaxed">
-            <li>• Use Quantum Secure for highly confidential data</li>
-            <li>• Quantum-Aided AES offers good security with efficiency</li>
+            <li>• Post-Quantum E2E is the only mode where the server never sees your message. <a href="/pq-keys" className="underline text-purple-300">Manage your PQ keys</a></li>
+            <li>• Compare safety numbers with a contact once to rule out a fake key</li>
+            <li>• QKD modes use a simulated key server; the backend sees the plaintext</li>
             <li>• Large attachments require more quantum keys</li>
             <li>• Standard: Compatible with all email clients</li>
           </ul>

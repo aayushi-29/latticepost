@@ -13,6 +13,7 @@
     "next": "^15.5.7",
     "next-auth": "^4.24.11",
     "pako": "^2.1.0",
+    "pqmail-core": "file:../packages/pqmail-core",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

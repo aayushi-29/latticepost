@@ -69,12 +69,18 @@ const sendEmail = async(accessToken:string, refreshToken:string, from:string,
 }
 
 // Helper function to create proper email format
-function createEmailContent(from:string, to:string, subject:string, text:string): string {
+// Strip CR/LF so a crafted subject or address cannot inject extra MIME headers (e.g. Bcc:).
+const headerSafe = (v: unknown) => String(Array.isArray(v) ? v.join(', ') : v ?? '').replace(/[\r\n]+/g, ' ');
+
+export function createEmailContent(from:string, to:string, subject:string, text:string): string {
+    from = headerSafe(from); to = headerSafe(to); subject = headerSafe(subject);
     // Check if this is encrypted content (contains our markers)
-    const isEncryptedContent = text.includes('--- ENCRYPTED METADATA ---') && text.includes('--- ENCRYPTED PAYLOAD ---');
+    const isPqArmor = text.includes('-----BEGIN QUMAIL PQ MESSAGE-----');
+    const isEncryptedContent = isPqArmor || (text.includes('--- ENCRYPTED METADATA ---') && text.includes('--- ENCRYPTED PAYLOAD ---'));
     
-    // Limit text size to prevent issues
-    const maxTextLength = 1000000; // 1MB limit
+    // Limit text size to prevent issues. Ciphertext must never be truncated (it would be unreadable).
+    const maxTextLength = isPqArmor ? 30_000_000 : 1000000;
+    if (isPqArmor && text.length > maxTextLength) throw new Error('Encrypted message is too large to send');
     const safeText = text.length > maxTextLength ? text.substring(0, maxTextLength) + '...[TRUNCATED]' : text;
     
     if (isEncryptedContent) {

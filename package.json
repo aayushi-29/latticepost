@@ -8,24 +8,27 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "client": "cd frontend && npm run dev",
-    "build:client": "cd frontend && npm run build",
-    "server:dev": "cd backend && npm run dev",
-    "build:server": "cd backend && npm run build",
+    "client": "cd Qumail && npm run dev",
+    "build:client": "cd Qumail && npm run build",
+    "server:dev": "cd SIH_BACKEND && npm run dev",
+    "build:server": "cd SIH_BACKEND && npm run build",
     "electron:dev": "cross-env NODE_ENV=development electron .",
     "start": "concurrently \"npm:server:dev\" \"npm:client\" \"wait-on http://localhost:3000 && electron .\"",
     "start:dev-separate": "concurrently \"npm:server:dev\" \"npm:client\"",
     "pack": "npm run build:client && npm run build:server && electron-builder --dir",
     "dist": "npm run build:client && npm run build:server && electron-builder",
-    "rebuild-native": "electron-rebuild -f -w keytar"
+    "rebuild-native": "electron-rebuild -f -w keytar",
+    "build:core": "cd packages/pqmail-core && npm run build",
+    "test": "npm --prefix packages/pqmail-core test && npm --prefix SIH_BACKEND test",
+    "setup": "npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build && npm --prefix SIH_BACKEND ci && npm --prefix Qumail ci"
   },
   "build": {
     "appId": "com.qumail.app",
     "productName": "QuMail",
     "files": [
       "electron/**/*",
-      "frontend/build/**/*",
-      "backend/dist/**/*",
+      "Qumail/.next/**/*",
+      "SIH_BACKEND/dist/**/*",
       "node_modules/**/*",
       "package.json"
     ],

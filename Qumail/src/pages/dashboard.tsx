@@ -11,6 +11,7 @@ import ComposeModal from '@/components/dashboard/ComposeModal';
 import { useEmailOperations, EmailForm, GmailMessage } from '@/hooks/useEmailOperations';
 import { useOutlookOperations } from '@/hooks/useOutlookOperations';
 import API from '@/utils/axios';
+import { encryptForSend } from '@/lib/pqmail/client';
 
 export default function Dashboard() {
   const { data: session } = useSession();
@@ -225,19 +226,29 @@ export default function Dashboard() {
         finalBody = `${finalBody}\n\nFILES_COMPRESSED:${JSON.stringify(filesData)}`;
       }
 
+      // Post-quantum end-to-end: encrypt and sign in the browser (subject, body and attachments),
+      // then send the armoured ciphertext as an ordinary email. The server never sees plaintext.
+      const pq = emailForm.type === 'PQC';
+      let outerSubject = emailForm.subject;
+      if (pq) {
+        finalBody = await encryptForSend(userEmail, emailForm.to, emailForm.subject, finalBody);
+        outerSubject = 'QuMail encrypted message';
+      }
+
       if (provider === 'azure-ad') {
         // Send via Outlook - use the Outlook-specific sendEmail
         await outlookOps.sendEmail({
           to: emailForm.to.join(', '),
-          subject: emailForm.subject,
+          subject: outerSubject,
           body: finalBody,
           isHtml: emailForm.isHtml,
         });
         console.log("Outlook email sent successfully");
         alert('Email sent successfully!');
       } else {
-        // Send via Gmail (existing logic)
-        const emailData = { ...emailForm, body: finalBody };
+        const emailData = pq
+          ? { to: emailForm.to, subject: outerSubject, body: finalBody, isHtml: false, type: 'None' }
+          : { ...emailForm, body: finalBody };
         const res = await API.post('/auth/send-encrypted-email', emailData);
         console.log("Gmail email sent successfully:", res);
         alert('Email sent successfully!');
@@ -250,7 +261,7 @@ export default function Dashboard() {
       await fetchMessages();
     } catch (err: any) {
       console.error("Failed to send email:", err);
-      alert('Failed to send email: ' + (err.message || 'Unknown error'));
+      alert('Failed to send email: ' + (err?.response?.data?.error || err.message || 'Unknown error'));
     } finally {
       setSendingEmail(false);
     }

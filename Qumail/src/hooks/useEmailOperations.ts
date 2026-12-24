@@ -103,7 +103,8 @@ export function useEmailOperations() {
       bodyContent?.includes('[AES ENCRYPTED]') ||
       bodyContent?.includes('[QKD ENCRYPTED]') ||
       bodyContent?.includes('[AES-GCM ENCRYPTED]') ||
-      bodyContent?.includes('[AES STANDARD ENCRYPTED]')
+      bodyContent?.includes('[AES STANDARD ENCRYPTED]') ||
+      bodyContent?.includes('-----BEGIN QUMAIL PQ MESSAGE-----')
     );
 
     // Extract sender and recipient from headers if available

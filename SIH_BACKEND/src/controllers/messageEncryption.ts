@@ -3,7 +3,6 @@ import { AuthRequest } from "../middleware/AuthRequest";
 import { Response, NextFunction } from "express";
 import sendEmail from "../utils/emailServices";
 import { fetchKeys, retrieveKeys, newKeys, newretrieveKeys } from "./keyManger";
-import { console } from "inspector";
 
 // interface EncryptionResult {
 //     encryptedPayload: string;
@@ -21,6 +20,11 @@ function base64url(buf: Buffer) {
 
 function oneTimePadEncrypt(message: string, key: Buffer): Buffer {
   const messageBuffer = Buffer.from(message, "utf-8");
+  // Without this check, bytes past the end of a short key were XORed with `undefined` (= 0),
+  // i.e. sent in the clear.
+  if (key.length < messageBuffer.length) {
+    throw new Error(`OTP key too short: ${key.length} bytes for a ${messageBuffer.length}-byte message`);
+  }
   const ciphertext = Buffer.alloc(messageBuffer.length);
 
   for (let i = 0; i < messageBuffer.length; i++) {
@@ -31,6 +35,7 @@ function oneTimePadEncrypt(message: string, key: Buffer): Buffer {
 }
 
 function oneTimePadDecrypt(ciphertext: Buffer, key: Buffer): string {
+  if (key.length < ciphertext.length) throw new Error("OTP key too short for ciphertext");
   const plaintext = Buffer.alloc(ciphertext.length);
 
   for (let i = 0; i < ciphertext.length; i++) {
@@ -40,56 +45,13 @@ function oneTimePadDecrypt(ciphertext: Buffer, key: Buffer): string {
   return plaintext.toString("utf-8");
 }
 
-async function pqcEncrypt(
-  messaage: string,
-  kyberPublicKey: Buffer,
-  dilithiumPrivateKey: Buffer,
-) {
-  const { secret, cyphertext: kyberCiphertext } =
-    await kyber.encrypt(kyberPublicKey);
-
-  const aesKey = Buffer.from(secret.slice(0, 32));
-
-  const { ciphertext, iv, tag } = aesGcmEncrypt(messaage, aesKey);
-
-  const signature = await dilithium.sign(ciphertext, dilithiumPrivateKey);
-
-  return {
-    kyberCiphertext,
-    ciphertext,
-    iv,
-    tag,
-    signature,
-  };
-}
-
-async function pqcDecrypt(
-  kyberCiphertext: Buffer,
-  ciphertext: Buffer,
-  iv: Buffer,
-  tag: Buffer,
-  signature: Buffer,
-  kyberPrivateKey: Buffer,
-  dilithiumPublicKey: Buffer,
-): Promise<string> {
-  const isValid = await dilithium.verifyDetached(
-    signature,
-    ciphertext,
-    dilithiumPublicKey,
-  );
-
-  if (!isValid) {
-    throw new Error("Invalid Dilithium signature: message may be tampered");
-  }
-
-  const sharedSecret = await kyber.decrypt(kyberCiphertext, kyberPrivateKey);
-
-  const aesKey = Buffer.from(sharedSecret.slice(0, 32));
-
-  const decrypted = aesGcmDecrypt(ciphertext, aesKey, iv, tag);
-
-  return decrypted;
-}
+// The original server-side "PQC" mode generated a fresh Kyber key pair per message and put the
+// Kyber *private* key in the email metadata (field `kskdpk`), so anyone holding the email could
+// decrypt it; the Dilithium key was also throw-away, so the signature proved nothing. It also
+// crashed at runtime because `kyber`/`dilithium` were never imported. It has been replaced by the
+// client-side end-to-end mode in packages/pqmail-core (X-Wing + ML-DSA-65); see README-ENHANCEMENTS.md.
+const LEGACY_PQC_MSG =
+  "Server-side PQC mode was removed because it was not secure. Use the end-to-end post-quantum mode (encrypted in your browser with pqmail-core).";
 
 function generateUserSeed(email: string): Buffer {
   const salt = crypto.createHash("sha256").update(email).digest();
@@ -216,50 +178,8 @@ export const decryptMessage = async (
     return decrypted;
   }
 
-  // 🔐 PQC (Kyber + Dilithium)
   if (metadata.algorithm === "PQC") {
-    const [dpkB64, kskB64] = metadata.kskdpk.split(".");
-    const dilithiumPublicKey = Buffer.from(dpkB64, "base64");
-    const kyberPrivateKey = Buffer.from(kskB64, "base64");
-
-    const payload = Buffer.from(encryptedPayload, "base64");
-    const [
-      kyberCiphertextLength,
-      ciphertextLength,
-      tagLength,
-      signatureLength,
-    ] = metadata.lengths.split(",").map(Number);
-
-    let offset = 1;
-
-    const kyberCiphertext = payload.subarray(
-      offset,
-      offset + kyberCiphertextLength,
-    );
-    offset += kyberCiphertextLength;
-
-    const ciphertext = payload.subarray(offset, offset + ciphertextLength);
-    offset += ciphertextLength;
-
-    const tag = payload.subarray(offset, offset + tagLength);
-    offset += tagLength;
-
-    const signature = payload.subarray(offset, offset + signatureLength);
-
-    const iv = Buffer.from(metadata.iv, "base64");
-
-    const decrypted = await pqcDecrypt(
-      kyberCiphertext,
-      ciphertext,
-      iv,
-      tag,
-      signature,
-      kyberPrivateKey,
-      dilithiumPublicKey,
-    );
-
-    console.log("✅ PQC message decrypted and verified successfully");
-    return decrypted;
+    throw new Error(LEGACY_PQC_MSG);
   }
 
   // 🔐 AES / QKD / Fallback handling
@@ -294,7 +214,6 @@ export const decryptMessage = async (
   const decrypted = aesGcmDecrypt(ciphertext, key, iv, tag);
 
   console.log("✅ Message decrypted successfully");
-  console.log(decrypted);
 
   return decrypted;
 };
@@ -334,6 +253,11 @@ export const sendEncryptedEmail = async (
     if (!to || !messageText) {
       console.log("❌ Missing recipient or message");
       res.status(400).json({ error: "Recipient and message are required" });
+      return;
+    }
+
+    if (type == "PQC") {
+      res.status(400).json({ error: LEGACY_PQC_MSG });
       return;
     }
 
@@ -451,6 +375,13 @@ export const decryptEmailController = async (
 
     const actualSenderEmail = senderEmail || metadataObj.sender;
 
+    // The server can fetch QKD keys by key_ID, so without this check any signed-in user could
+    // use it to decrypt mail addressed to someone else.
+    const addressedTo = String(metadataObj.recipient || "").toLowerCase().trim();
+    if (!addressedTo || !String(recipientEmail).toLowerCase().split(",").map((x) => x.trim()).includes(addressedTo)) {
+      return res.status(403).json({ error: "This message is not addressed to you" });
+    }
+
     // Decrypt the message
     const decryptedMessage = await decryptMessage(
       cleanPayload,
@@ -465,11 +396,6 @@ export const decryptEmailController = async (
       sender: actualSenderEmail,
     });
 
-    console.log({
-      success: true,
-      message: decryptedMessage,
-      sender: actualSenderEmail,
-    });
   } catch (err: any) {
     console.error("❌ Decrypt error:", err.message);
     res.status(500).json({ error: err.message });
@@ -553,47 +479,7 @@ export const encryptMessage = async (
   }
 
   if (type == "PQC") {
-    console.log("🔐 Starting PQC encryption...");
-
-    const { publicKey: kyberPk, privateKey: kyberSk } = await kyber.keyPair();
-    const { publicKey: dilithiumPk, privateKey: dilithiumSk } =
-      await dilithium.keyPair();
-
-    const pqcResult = await pqcEncrypt(
-      message,
-      Buffer.from(kyberPk),
-      Buffer.from(dilithiumSk),
-    );
-
-    const combinedPayload = Buffer.concat([
-      Buffer.from([0]),
-      pqcResult.kyberCiphertext,
-      pqcResult.ciphertext,
-      pqcResult.tag,
-      pqcResult.signature,
-    ]);
-
-    const metadata = {
-      algorithm: "PQC",
-      iv: pqcResult.iv.toString("base64"),
-      lengths: `${pqcResult.kyberCiphertext.length},${pqcResult.ciphertext.length},${pqcResult.tag.length},${pqcResult.signature.length}`,
-      kskdpk: `${Buffer.from(dilithiumPk).toString("base64")}.${Buffer.from(kyberSk).toString("base64")}`,
-      timestamp: new Date().toISOString(),
-      sender: senderEmail,
-      recipient: recipientEmail,
-    };
-
-    console.log("✅ PQC encryption complete");
-
-    return {
-      encryptedPayload: combinedPayload.toString("base64"),
-      metadata: JSON.stringify(metadata, null, 2),
-      keyFingerprint: crypto
-        .createHash("sha256")
-        .update(kyberPk)
-        .digest("hex")
-        .substring(0, 16),
-    };
+    throw new Error(LEGACY_PQC_MSG);
   }
 
   // Encrypt the message
@@ -604,22 +490,20 @@ export const encryptMessage = async (
   const payloadB64 = payload.toString("base64");
 
   // Create metadata
+  // Label what actually happened. The original code always wrote "QKD" here, even when the QKD
+  // key fetch failed and the key was derived from the two email addresses.
   let algorithmType = "AES-256-GCM";
-
-  if (type === "QKD") {
-    algorithmType = "QKD"; // ALWAYS show QKD
-  }
-
-  if (type === "OTP") {
-    algorithmType = "OTP-QKD";
-  }
+  if (type === "QKD" && keyId) algorithmType = "QKD";
+  if (type === "AES-FALLBACK") algorithmType = "AES-FALLBACK";
 
   let metadata = {
     algorithm: algorithmType,
     iv: iv.toString("base64"),
     tagLength: tag.length,
     keyId: keyId || "",
-    keyDerivation: "email-based",
+    keyDerivation: keyId ? "qkd" : "email-based",
+    // An email-derived key can be recomputed by anyone who knows both addresses.
+    confidential: !!keyId,
     timestamp: new Date().toISOString(),
     sender: senderEmail,
     recipient: recipientEmail,
