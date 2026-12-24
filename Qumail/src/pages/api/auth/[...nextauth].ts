@@ -74,14 +74,14 @@ export const authOptions = {
   ],
   secret: process.env.NEXTAUTH_SECRET,
   
-  debug: true, // Enable debug mode
+  // Debug mode logs tokens; keep it to local development.
+  debug: process.env.NODE_ENV === "development" && process.env.NEXTAUTH_DEBUG === "true",
 
   callbacks: {
     // Persist tokens in the JWT
     async jwt({ token, account }: any) {
       // first sign in
       if (account) {
-        console.log('Account received:', account.provider);
         return {
           ...token,
           accessToken: account.access_token,
@@ -109,7 +109,9 @@ export const authOptions = {
     // Make tokens available in session
     async session({ session, token }: any) {
       session.accessToken = token.accessToken;
-      session.refreshToken = token.refreshToken;
+      // The long-lived Google refresh token stays inside the encrypted session cookie. It used to be
+      // copied here, which handed it to every script on the page. The backend now decrypts the
+      // session token itself (SIH_BACKEND/src/middleware/nextAuthJwt.ts) to get it.
       session.provider = token.provider;
       session.error = token.error;
       return session;

@@ -1,9 +1,30 @@
 import { google } from 'googleapis';
 import { OAuth2Client } from 'google-auth-library';
+import nodemailer from 'nodemailer';
+
+/**
+ * MAIL_TRANSPORT=smtp sends the same MIME message through an SMTP server instead of the Gmail API
+ * (SMTP_HOST, SMTP_PORT, optional SMTP_USER/SMTP_PASS, SMTP_SECURE=true). Useful with a local
+ * test server such as Mailpit, and for providers other than Gmail.
+ */
+async function sendViaSmtp(from: string, to: string | string[], mime: string) {
+    const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || '127.0.0.1',
+        port: Number(process.env.SMTP_PORT || 1025),
+        secure: process.env.SMTP_SECURE === 'true',
+        auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+    });
+    const rcpts = (Array.isArray(to) ? to : String(to).split(',')).map((x) => x.trim()).filter(Boolean);
+    const info = await transporter.sendMail({ envelope: { from, to: rcpts }, raw: mime });
+    return { success: true, messageId: info.messageId, threadId: undefined, labelIds: undefined };
+}
 
 const sendEmail = async(accessToken:string, refreshToken:string, from:string,
     to:string, subject:string, text:string) => {
         try{
+            if (process.env.MAIL_TRANSPORT === 'smtp') {
+                return await sendViaSmtp(from, to, createEmailContent(from, to, subject, text));
+            }
             console.log('📧 Gmail API - Sending email...');
             console.log('From:', from, 'To:', to, 'Subject:', subject);
 
@@ -56,14 +77,7 @@ const sendEmail = async(accessToken:string, refreshToken:string, from:string,
 
         } catch(err:any) {
             console.log("Gmail API ERROR ::", err.message);
-            console.log("Full error details:", err);
-            console.log("Error response:", err.response?.data);
             console.log("Error status:", err.response?.status);
-            console.log("Request details:", {
-                from, to, subject,
-                textLength: text?.length,
-                isEncrypted: text.includes('--- ENCRYPTED METADATA ---')
-            });
             throw err;
         }
 }

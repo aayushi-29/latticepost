@@ -13,14 +13,15 @@
     "server:dev": "cd SIH_BACKEND && npm run dev",
     "build:server": "cd SIH_BACKEND && npm run build",
     "electron:dev": "cross-env NODE_ENV=development electron .",
-    "start": "concurrently \"npm:server:dev\" \"npm:client\" \"wait-on http://localhost:3000 && electron .\"",
+    "start": "concurrently \"npm:server:dev\" \"npm:client\" \"wait-on http://localhost:3000 && cross-env NODE_ENV=development electron .\"",
     "start:dev-separate": "concurrently \"npm:server:dev\" \"npm:client\"",
-    "pack": "npm run build:client && npm run build:server && electron-builder --dir",
-    "dist": "npm run build:client && npm run build:server && electron-builder",
+    "pack": "npm run build:core && npm run build:client && npm run build:server && electron-builder --dir",
+    "dist": "npm run build:core && npm run build:client && npm run build:server && electron-builder",
     "rebuild-native": "electron-rebuild -f -w keytar",
     "build:core": "cd packages/pqmail-core && npm run build",
     "test": "npm --prefix packages/pqmail-core test && npm --prefix SIH_BACKEND test",
-    "setup": "npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build && npm --prefix SIH_BACKEND ci && npm --prefix Qumail ci"
+    "setup": "npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build && npm --prefix SIH_BACKEND ci && npm --prefix Qumail ci",
+    "test:e2e": "cd e2e && node run.mjs"
   },
   "build": {
     "appId": "com.qumail.app",
@@ -28,8 +29,16 @@
     "files": [
       "electron/**/*",
       "Qumail/.next/**/*",
+      "Qumail/public/**/*",
+      "Qumail/package.json",
+      "Qumail/next.config.ts",
+      "Qumail/node_modules/**/*",
       "SIH_BACKEND/dist/**/*",
-      "node_modules/**/*",
+      "SIH_BACKEND/node_modules/**/*",
+      "SIH_BACKEND/package.json",
+      "packages/pqmail-core/dist/**/*",
+      "packages/pqmail-core/package.json",
+      "packages/pqmail-core/node_modules/**/*",
       "package.json"
     ],
     "directories": {

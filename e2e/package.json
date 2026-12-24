@@ -1,0 +1,13 @@
+{
+  "name": "qumail-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Two-user browser test: real Next.js app + backend + MongoDB-compatible DB + local SMTP capture",
+  "scripts": { "test": "node run.mjs" },
+  "dependencies": {
+    "mailparser": "^3.7.1",
+    "next-auth": "4.24.11",
+    "playwright": "^1.50.0",
+    "smtp-server": "^3.13.6"
+  }
+}

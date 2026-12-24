@@ -53,23 +53,52 @@ Built only on the audited `@noble/*` libraries:
 ### Tooling
 - Root scripts fixed (they pointed at non-existent `frontend/` and `backend/` folders), `npm test` runs everything, GitHub Actions workflow in `.github/workflows/test.yml`.
 
+### Second pass: running everything for real, and what that fixed
+- **Google refresh token was exposed to the browser.** The NextAuth session callback copied it into the session that
+  every page script can read. It now stays in the encrypted session cookie; the backend decrypts the NextAuth token
+  itself (`SIH_BACKEND/src/middleware/nextAuthJwt.ts`) instead of trying `jwt.verify` (which always failed on NextAuth's
+  encrypted tokens) and then asking the frontend's public session endpoint. NextAuth debug logging (which prints tokens)
+  is now off unless explicitly enabled, and the backend no longer logs session data.
+- **Desktop app opened a blank window when packaged.** It loaded `frontend/build/index.html`, which never exists for this
+  Next.js app. It now starts the bundled backend and Next.js server itself and loads them; the preload's
+  `dialog:openFile` call had no handler (added); the window is sandboxed, blocks navigation to other sites and opens
+  external links in the system browser. Root `start`/`dist` scripts and electron-builder file list fixed.
+- **Fake encryption helper.** `useEmailOperations.sendEmail` sent plain text wrapped in "[QKD ENCRYPTED]" / "[PQC ENCRYPTED]"
+  banners. It now refuses anything but plain mail.
+- **Login/registration:** responses were followed by `next(err)` (Express tried to answer twice); emails are normalised;
+  duplicate registration returns 409; unknown user and wrong password give the same message.
+- **Keys locked after a page refresh:** the viewer now asks for the passphrase inline instead of failing.
+- **SMTP transport** (`MAIL_TRANSPORT=smtp`, see `.env.example`) as an alternative to the Gmail API, e.g. for a local
+  Mailpit server or non-Gmail providers. Gmail OAuth tokens are only required for the Gmail transport.
+
 ## Tests
 
 ```
 npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build
-npm --prefix packages/pqmail-core test   # 22 tests
-npm --prefix SIH_BACKEND ci --ignore-scripts && npm --prefix SIH_BACKEND test   # 11 tests
+npm --prefix packages/pqmail-core test                                   # 22 tests
+npm --prefix SIH_BACKEND ci --ignore-scripts
+MONGO_TEST_URL=mongodb://127.0.0.1:27017 npm --prefix SIH_BACKEND test   # 15 tests (13 without a database)
 npm --prefix Qumail ci --ignore-scripts && npm --prefix Qumail run build
+# browser and desktop checks: see e2e/README.md                          # 15 + 6 checks
 ```
 
-Covered: algorithm sizes match FIPS 203/204 + X-Wing; bundle signature and key-swap detection; forged prekeys dropped;
-multi-recipient round trip with Unicode and binary attachments; non-recipient, impersonation, From-spoofing, tampered
-ciphertext/header/recipient list/signature, downgrade, transport corruption, replay; forward secrecy after prekey deletion;
-expired-prekey fallback; passphrase sealing; TOFU key-change detection; key-directory API rules; the legacy fixes; and a
-full publish → look up → encrypt → MIME transport → verify → decrypt flow.
+Unit tests cover: algorithm sizes match FIPS 203/204 + X-Wing; bundle signature and key-swap detection; forged prekeys
+dropped; multi-recipient round trip with Unicode and binary attachments; non-recipient, impersonation, From-spoofing,
+tampered ciphertext/header/recipient list/signature, downgrade, transport corruption, replay; forward secrecy after
+prekey deletion; expired-prekey fallback; passphrase sealing; TOFU key-change detection; key-directory API rules; legacy
+fixes; decoding real NextAuth tokens; and, against a real MongoDB-compatible database, key storage and register/login.
 
-**Not tested here:** live Gmail/Outlook OAuth sending, MongoDB, the Electron wrapper, the QKD simulator, and clicking
-through the new UI in a real browser (it type-checks and builds, but needs a manual run with your own Google OAuth app).
+The browser test (`e2e/run.mjs`) runs the real Next.js app, backend and database with three users: keys created and
+sealed in the browser, contact lookup and pinning, sending a Post-Quantum E2E mail through SMTP (the mail server sees no
+subject or text), the recipient unlocking (wrong passphrase rejected) and reading it with signature and forward-secrecy
+status shown, a non-recipient failing to read a leaked copy, and the old AES mode still working.
+The desktop check (`e2e/electron-check.mjs`) launches the Electron app in production mode under a virtual display.
+
+Verified in this environment with FerretDB on PostgreSQL as the MongoDB-compatible database (MongoDB itself could not
+be downloaded here) and Chromium 158 / Electron 39.
+
+**Still not tested:** real Gmail/Outlook OAuth sign-in and sending (needs your own Google/Azure app credentials), the QKD
+simulator account, a real MongoDB server (FerretDB stood in), and building the Windows installer with electron-builder.
 
 ## Known limits
 - Keys live in one browser's `localStorage` (sealed). There is no multi-device sync or key backup yet.

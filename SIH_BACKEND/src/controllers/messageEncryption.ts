@@ -244,7 +244,9 @@ export const sendEncryptedEmail = async (
       hasRefreshToken: !!refreshToken,
     });
 
-    if (!senderEmail || !accessToken || !refreshToken) {
+    // Gmail needs the user's OAuth tokens; the SMTP transport (MAIL_TRANSPORT=smtp) does not.
+    const needsGoogleTokens = process.env.MAIL_TRANSPORT !== "smtp";
+    if (!senderEmail || (needsGoogleTokens && (!accessToken || !refreshToken))) {
       console.log("❌ Missing authentication");
       res.status(400).json({ error: "Authentication required" });
       return;
@@ -263,8 +265,8 @@ export const sendEncryptedEmail = async (
 
     if (type == "None") {
       const sent = await sendEmail(
-        accessToken,
-        refreshToken,
+        accessToken || "",
+        refreshToken || "",
         senderEmail,
         to,
         subject,
@@ -307,8 +309,8 @@ export const sendEncryptedEmail = async (
     // Send using regular email service
     console.log("📤 Sending email via Gmail API...");
     const result = await sendEmail(
-      accessToken,
-      refreshToken,
+      accessToken || "",
+      refreshToken || "",
       senderEmail,
       to,
       `${subject || "Secure Message"} [Encrypted]`,

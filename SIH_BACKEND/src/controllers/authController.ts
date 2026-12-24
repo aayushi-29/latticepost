@@ -19,18 +19,17 @@ export const register = async (req:Request,res:Response,next:NextFunction) =>{
             return;
         }
 
-        const userExist = await User.findOne({email:email});
+        const userExist = await User.findOne({email:String(email).toLowerCase().trim()});
         if(userExist){
-            res.status(401).json({error:"Already registered"});
+            res.status(409).json({error:"Already registered"});
             return;
         }
         const newPassword = await bcrypt.hash(password,10);
-        const user = await User.create({firstName,lastName,email,password:newPassword});
+        const user = await User.create({firstName,lastName,email:String(email).toLowerCase().trim(),password:newPassword});
         res.status(201).json({message:"User Created"});
     }catch(err:any){
         console.log("Register Error :: ",err.message);
         res.status(400).json({message:"Registration failed"});
-        next(err);
     }
 };
 
@@ -42,9 +41,9 @@ export const login = async (req:Request,res:Response,next:NextFunction) => {
             return;
         }
     try{
-        const userExist = await User.findOne({email:email});
+        const userExist = await User.findOne({email:String(email).toLowerCase().trim()});
         if(!userExist){
-            res.status(401).json({message:"User not registered"});
+            res.status(401).json({message:"Invalid credentials"});
             return;
         }
         
@@ -58,6 +57,5 @@ export const login = async (req:Request,res:Response,next:NextFunction) => {
     }catch(err:any){
         console.log("Login Error :: ",err.message);
         res.status(401).json({message:"Login Failed."});
-        next(err);
     }
 };

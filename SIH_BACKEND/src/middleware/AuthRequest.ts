@@ -1,5 +1,6 @@
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { Request,Response,NextFunction } from 'express';
+import { decodeNextAuthToken } from './nextAuthJwt';
 
 interface NextAuthJwtPayload extends JwtPayload {
     email?: string;
@@ -17,7 +18,6 @@ export interface AuthRequest extends Request{
 
 export const protect = async(req:AuthRequest,res:Response,next:NextFunction) => {
     console.log('🛡️ Protect middleware called for:', req.method, req.url);
-    console.log('🍪 Available cookies:', Object.keys(req.cookies || {}));
     
     try{
         // Check Authorization header first (for production cross-origin)
@@ -45,6 +45,21 @@ export const protect = async(req:AuthRequest,res:Response,next:NextFunction) => 
             return;
         }
 
+        // Preferred: decrypt the NextAuth session token locally with the shared secret.
+        const decoded = await decodeNextAuthToken(sessionToken);
+        if (decoded?.email) {
+            if (decoded.exp && decoded.exp * 1000 < Date.now()) {
+                res.status(401).json({ error: 'Session expired' });
+                return;
+            }
+            req.user = {
+                email: decoded.email, name: decoded.name, picture: decoded.picture, sub: decoded.sub,
+                accessToken: decoded.accessToken, refreshToken: decoded.refreshToken,
+            };
+            next();
+            return;
+        }
+
         // If token came from Authorization header, it's the full session token - decode it
         if (authHeader) {
             console.log('🔓 Decoding session token from Authorization header...');
@@ -59,7 +74,6 @@ export const protect = async(req:AuthRequest,res:Response,next:NextFunction) => 
             
             if (sessionResponse.ok) {
                 const sessionData = await sessionResponse.json();
-                console.log('📋 Session data received from NextAuth:', sessionData);
                 if (sessionData?.user) {
                     req.user = {
                         email: sessionData.user.email,

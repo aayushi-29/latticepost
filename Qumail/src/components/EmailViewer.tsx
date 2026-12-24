@@ -23,7 +23,7 @@ import {
   Volume2
 } from 'lucide-react';
 import API from '@/utils/axios';
-import { decryptReceived, looksArmored, safetyNumber, pinFor } from '@/lib/pqmail/client';
+import { decryptReceived, looksArmored, safetyNumber, pinFor, isUnlocked, hasIdentity, unlock } from '@/lib/pqmail/client';
 import { useSession } from 'next-auth/react';
 import { decompressAudioForReceiver, createAudioBlob, createAudioUrl } from '@/utils/audioCompression';
 import { decompressFileForReceiver, createFileFromBlob, CompressedFile } from '@/utils/fileCompression';
@@ -88,6 +88,9 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   const [filesLoading, setFilesLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { data: session } = useSession();
+  const [pqPass, setPqPass] = useState('');
+  const [pqError, setPqError] = useState<string | null>(null);
+  const [pqLocked, setPqLocked] = useState(false);
   const [pqInfo, setPqInfo] = useState<{ sender: string; safety: string; verified: boolean; forwardSecret: boolean } | null>(null);
   
   const decryptLoading = externalDecryptLoading !== undefined ? externalDecryptLoading : localDecryptLoading;
@@ -126,7 +129,16 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
     if (looksArmored(email.bodyContent)) {
       try {
         setLocalDecryptLoading(true);
+        setPqError(null);
         const me = session?.user?.email || '';
+        if (!isUnlocked(me)) {
+          // Keys are only held in memory; ask for the passphrase right here instead of failing.
+          if (!hasIdentity(me)) throw new Error('Set up your post-quantum keys first (Manage PQ keys in the compose panel, or open /pq-keys).');
+          if (!pqPass) { setPqLocked(true); return; }
+          await unlock(me, pqPass);
+          setPqPass('');
+          setPqLocked(false);
+        }
         const d = await decryptReceived(me, email.bodyContent || '', email.sender);
         const text = `Subject: ${d.subject}\n\n${d.body}`;
         setLocalDecryptedContent(text);
@@ -134,7 +146,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
         setPqInfo({ sender: d.from, safety: safetyNumber(d.senderFingerprint), verified: !!pinFor(me, d.from)?.verified, forwardSecret: d.forwardSecret });
       } catch (error: any) {
         console.error('PQ decryption failed:', error?.name);
-        alert('Could not open this post-quantum message: ' + (error?.message || 'unknown error'));
+        setPqError(error?.name === 'BadPassphraseError' ? 'Wrong passphrase' : (error?.message || 'unknown error'));
       } finally {
         setLocalDecryptLoading(false);
       }
@@ -528,6 +540,21 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
           </div>
         </div>
       </div>
+
+      {(pqLocked || pqError) && (
+        <div className="px-3 sm:px-6 md:px-8 pt-3">
+          <div className="max-w-5xl mx-auto rounded-lg border border-purple-500/40 bg-purple-900/20 p-3 text-sm space-y-2" data-testid="pq-unlock">
+            {pqLocked && (
+              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); decryptEmail(); }}>
+                <input type="password" autoComplete="current-password" aria-label="Post-quantum key passphrase" placeholder="Passphrase for your post-quantum keys"
+                  className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-white" value={pqPass} onChange={(e) => setPqPass(e.target.value)} />
+                <button type="submit" className="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded">Unlock and decrypt</button>
+              </form>
+            )}
+            {pqError && <p className="text-red-300" role="alert">Could not open this message: {pqError}</p>}
+          </div>
+        </div>
+      )}
 
       {/* Email Body - Scrollable Content */}
       <div className="flex-1 overflow-y-auto">

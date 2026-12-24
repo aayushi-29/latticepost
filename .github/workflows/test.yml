@@ -10,3 +10,18 @@ jobs:
       - run: npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build && npm --prefix packages/pqmail-core test
       - run: npm --prefix SIH_BACKEND ci --ignore-scripts && npm --prefix SIH_BACKEND run typecheck && npm --prefix SIH_BACKEND test
       - run: npm --prefix Qumail ci --ignore-scripts && npm --prefix Qumail run build
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm --prefix packages/pqmail-core ci && npm --prefix packages/pqmail-core run build
+      - run: npm --prefix SIH_BACKEND ci --ignore-scripts && npm --prefix SIH_BACKEND run build
+      - run: MONGO_TEST_URL=mongodb://127.0.0.1:27017 npm --prefix SIH_BACKEND test
+      - run: npm --prefix Qumail ci --ignore-scripts && NEXT_PUBLIC_BACKEND=http://localhost:8000/api npm --prefix Qumail run build
+      - run: cd e2e && npm install --legacy-peer-deps && npx playwright install --with-deps chromium && MONGO_URL=mongodb://127.0.0.1:27017 node run.mjs

@@ -239,22 +239,14 @@ export function useEmailOperations() {
     setLoading(true);
     setError(null);
     try {
-      let emailSubject = emailForm.subject;
-      let emailBody = emailForm.body;
-      
-      if (emailForm.type === 'AES') {
-        emailSubject = `🔐 ${emailForm.subject} [Encrypted]`;
-        emailBody = `[AES ENCRYPTED]\n\n--- ENCRYPTED METADATA ---\nEncryption: AES-256\nTimestamp: ${new Date().toISOString()}\n--- END METADATA ---\n\n--- ENCRYPTED PAYLOAD ---\n${emailForm.body}\n--- END PAYLOAD ---`;
-      } else if (emailForm.type === 'QKD') {
-        emailSubject = `🔐 ${emailForm.subject} [Quantum Encrypted]`;
-        emailBody = `[QKD ENCRYPTED]\n\n--- ENCRYPTED METADATA ---\nEncryption: Quantum Key Distribution\nQuantum Entanglement ID: QE-${Date.now()}\nKey Distribution Protocol: BB84\nTimestamp: ${new Date().toISOString()}\n--- END METADATA ---\n\n--- ENCRYPTED PAYLOAD ---\n${emailForm.body}\n--- END PAYLOAD ---`;
-      } else if (emailForm.type === 'PQC') {
-        emailSubject = `🔐 ${emailForm.subject} [Post-Quantum Encrypted]`;
-        emailBody = `[PQC ENCRYPTED]\n\n--- ENCRYPTED METADATA ---\nEncryption: AES-GCM 32 Bytes\nPost-Quantum Algorithm: Quantum-Resistant\nTimestamp: ${new Date().toISOString()}\n--- END METADATA ---\n\n--- ENCRYPTED PAYLOAD ---\n${emailForm.body}\n--- END PAYLOAD ---`;
-      } else if (emailForm.type === 'OTP') {
-        emailSubject = `🔐 ${emailForm.subject} [AES Standard Encrypted]`;
-        emailBody = `[AES STANDARD ENCRYPTED]\n\n--- ENCRYPTED METADATA ---\nEncryption: AES-256 Standard\nAlgorithm: Advanced Encryption Standard\nTimestamp: ${new Date().toISOString()}\n--- END METADATA ---\n\n--- ENCRYPTED PAYLOAD ---\n${emailForm.body}\n--- END PAYLOAD ---`;
+      // This helper sends plain mail. It used to wrap the text in fake "[QKD ENCRYPTED]" /
+      // "[PQC ENCRYPTED]" banners without encrypting anything. Real encryption goes through
+      // the backend (QKD/AES modes) or pqmail-core in the browser (post-quantum E2E).
+      if (emailForm.type !== 'None') {
+        throw new Error('Use the dashboard send flow for encrypted mail; this helper only sends plain mail');
       }
+      const emailSubject = emailForm.subject;
+      const emailBody = emailForm.body;
 
       const response = await fetch('/api/gmail/send', {
         method: 'POST',
