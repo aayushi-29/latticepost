@@ -139,7 +139,7 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 certs
 newCerts
-test
+# (the original ignored every 'test' path, which hid the test suite)
 # QKD KME client certificates and private keys (never commit)
 src/newCerts/
 src/certs/
