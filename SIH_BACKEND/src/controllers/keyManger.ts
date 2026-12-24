@@ -27,6 +27,7 @@ export function fetchKeys(number: number = 1, size: number = 128): Promise<any> 
 
             res.on("end", () => {
                 try {
+                    console.log("🔍 RAW RESPONSE:", data.slice(0, 500));
                     const parsedData = JSON.parse(data);
                     // console.log("✅ Successfully fetched keys:", parsedData);
                     resolve(parsedData);
@@ -109,7 +110,18 @@ export function newKeys(number: number = 2, size: number = 1024) : Promise<any> 
         const req = https.request(options, (res) => {
             let data = "";
             res.on("data", (chunk) => data += chunk);
-            res.on("end", () => resolve(JSON.parse(data)));
+            res.on("end", () => {
+              console.log("STATUS:", res.statusCode);
+              console.log("HEADERS:", res.headers);
+              console.log("RAW RESPONSE:", data);
+
+              try {
+                const parsed = JSON.parse(data);
+                resolve(parsed);
+              } catch (err) {
+                reject(new Error("Invalid JSON response from KME"));
+              }
+            });
         });
 
         req.on("error", reject);

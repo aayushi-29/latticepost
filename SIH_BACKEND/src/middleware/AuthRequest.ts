@@ -59,6 +59,7 @@ export const protect = async(req:AuthRequest,res:Response,next:NextFunction) => 
             
             if (sessionResponse.ok) {
                 const sessionData = await sessionResponse.json();
+                console.log('📋 Session data received from NextAuth:', sessionData);
                 if (sessionData?.user) {
                     req.user = {
                         email: sessionData.user.email,

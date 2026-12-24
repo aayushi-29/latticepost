@@ -1,0 +1,60 @@
+{
+  "name": "qumail-mains",
+  "productName": "QuMail",
+  "version": "1.0.0",
+  "description": "QuMail - Quantum-aided secure email desktop client",
+  "main": "electron/main.js",
+  "author": "",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "client": "cd frontend && npm run dev",
+    "build:client": "cd frontend && npm run build",
+    "server:dev": "cd backend && npm run dev",
+    "build:server": "cd backend && npm run build",
+    "electron:dev": "cross-env NODE_ENV=development electron .",
+    "start": "concurrently \"npm:server:dev\" \"npm:client\" \"wait-on http://localhost:3000 && electron .\"",
+    "start:dev-separate": "concurrently \"npm:server:dev\" \"npm:client\"",
+    "pack": "npm run build:client && npm run build:server && electron-builder --dir",
+    "dist": "npm run build:client && npm run build:server && electron-builder",
+    "rebuild-native": "electron-rebuild -f -w keytar"
+  },
+  "build": {
+    "appId": "com.qumail.app",
+    "productName": "QuMail",
+    "files": [
+      "electron/**/*",
+      "frontend/build/**/*",
+      "backend/dist/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "electron/assets"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "cross-env": "^7.0.3",
+    "electron": "^39.2.4",
+    "electron-builder": "^26.0.12",
+    "electron-rebuild": "^3.2.9",
+    "wait-on": "^9.0.3"
+  }
+}

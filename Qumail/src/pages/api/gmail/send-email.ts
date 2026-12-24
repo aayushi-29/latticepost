@@ -26,6 +26,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     let result;
     if (isHtml) {
+      console.log('Sending HTML email with text fallback');
       result = await gmail.sendHtmlEmail(to, subject, body, textBody);
     } else {
       result = await gmail.sendEmail(to, subject, body);
